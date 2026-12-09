@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Radar Comgás · Time Metropolitana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,6 +105,20 @@ tr:hover td{background:#FAFAF8}
 .ins b{color:var(--navy)}
 .ins .t{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
+.login{position:fixed;inset:0;z-index:6000;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:20px}
+.login.hide{display:none}
+.login form{background:#0B1A4F;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px 26px;width:100%;max-width:380px;color:#fff;display:flex;flex-direction:column;gap:12px}
+.login h2{font-family:'Space Mono',monospace;font-size:24px;margin:0}
+.login p{margin:0;color:#AEB6D6;font-size:13.5px;line-height:1.5}
+.login label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#AEB6D6}
+.login input[type=password]{width:100%;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;min-height:46px}
+.login input[type=password]:focus{outline:2px solid var(--orange);border-color:transparent}
+.login .lem{display:flex;align-items:center;gap:8px;font-size:13px;color:#DDE2F2;text-transform:none;letter-spacing:0;font-weight:500}
+.login button{border:0;background:var(--orange);color:var(--navy);font-weight:800;font-size:15px;border-radius:12px;min-height:46px;cursor:pointer}
+.login button:hover{background:#fff}
+.login .msg{color:#FF8A96;font-size:13px;min-height:18px}
+.os-copy{cursor:pointer;border:0;background:transparent;font-family:'Space Mono',monospace;font-size:12px;color:#5E6275;padding:0;text-align:left}
+.os-copy:hover{color:var(--navy);text-decoration:underline}
 .loading{position:fixed;inset:0;background:rgba(244,242,238,.85);display:flex;align-items:center;justify-content:center;z-index:5000;font-family:'Space Mono',monospace;color:var(--navy);font-size:15px;flex-direction:column;gap:10px}
 .loading.hide{display:none}
 .err{background:#FDECEE;color:#8E1F2D;border:1px solid #F3C3CA;border-radius:12px;padding:12px 14px;margin-top:14px;display:none}
@@ -181,7 +197,19 @@ tr:hover td{background:#FAFAF8}
 </style>
 </head>
 <body>
-<div class="loading" id="loading"><div>Carregando as OS da Comgás…</div></div>
+<div class="login" id="login">
+  <form id="loginform" autocomplete="on">
+    <div class="eyebrow">WIL · TIME METROPOLITANA</div>
+    <h2>Radar Comgás</h2>
+    <p>Acesso restrito ao time. Digite a senha do painel para ver os dados.</p>
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
+    <label class="lem"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+    <button type="submit">Entrar</button>
+    <div class="msg" id="loginmsg" role="alert"></div>
+  </form>
+</div>
+<div class="loading hide" id="loading"><div>Carregando as OS da Comgás…</div></div>
 
 <header class="top">
   <div class="top-in">
@@ -190,7 +218,7 @@ tr:hover td{background:#FAFAF8}
       <h1>Radar Comgás</h1>
       <div class="sub">Onde as OS da Comgás estão sendo concluídas e onde estamos perdendo, por bairro e por zona. Os dados vêm direto do sistema toda vez que a página abre.</div>
     </div>
-    <div class="upd"><span class="dot-live"></span><span>Atualizado <b id="upd">—</b></span><button class="btn" id="reload" type="button">Atualizar agora</button></div>
+    <div class="upd"><span class="dot-live"></span><span>Atualizado <b id="upd">—</b></span><button class="btn" id="reload" type="button">Atualizar agora</button><button class="btn" id="sair" type="button">Sair</button></div>
   </div>
 </header>
 
@@ -309,7 +337,14 @@ tr:hover td{background:#FAFAF8}
 <script>
 (function(){
 // ===== CONFIGURAÇÃO =====
-var FONTE = 'https://automacoes.anxparticipacoes.com.br/webhook/comgas-mapa-metropolitana?t=6e684f9b055e0e822fc31ba8886e3dc7';
+// A senha não fica no código: o site manda só o SHA-256 dela, e quem confere é o n8n.
+var FONTE = 'https://automacoes.anxparticipacoes.com.br/webhook/comgas-mapa-metropolitana';
+var CHAVE = null; var KEY_LS='radar-comgas-chave';
+function lerChave(){try{return localStorage.getItem(KEY_LS)||sessionStorage.getItem(KEY_LS);}catch(e){return null;}}
+function gravarChave(k,lembrar){try{(lembrar?localStorage:sessionStorage).setItem(KEY_LS,k);}catch(e){}}
+function apagarChave(){try{localStorage.removeItem(KEY_LS);sessionStorage.removeItem(KEY_LS);}catch(e){}}
+async function sha256(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');}
+function mostrarLogin(msg){document.getElementById('login').classList.remove('hide');document.getElementById('loginmsg').textContent=msg||'';setTimeout(function(){document.getElementById('senha').focus();},50);}
 var TZ = 'America/Sao_Paulo';
 var COR = {ok:'#2E6BD9', none:'#CD3844', quit:'#DE8B3C', open:'#8A8FA3'};
 var NOME = {ok:'Concluída', none:'Perdida · ninguém pegou', quit:'Perdida · wily desistiu', open:'Em aberto'};
@@ -359,11 +394,17 @@ function categoria(r){
 }
 
 // ===== Carregar =====
-function carregar(){
+function carregar(lembrar){
+  if(!CHAVE){mostrarLogin();return Promise.resolve(false);}
   document.getElementById('loading').classList.remove('hide');
   var err=document.getElementById('err'); err.style.display='none';
-  fetch(FONTE,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+  return fetch(FONTE+'?t='+encodeURIComponent(CHAVE),{cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){
+    if(r.status===500||r.status===401||r.status===403){var e=new Error('senha');e.senha=true;throw e;}
+    return r.json();
+  }).then(function(j){
     if(!j||!j.rows) throw new Error(j&&j.erro?j.erro:'resposta vazia');
+    if(lembrar!==undefined) gravarChave(CHAVE,lembrar);
+    document.getElementById('login').classList.add('hide');
     TODAS = j.rows.map(function(a){
       var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||''};
       var g=regiao(r.ci,r.la,r.lo); r.z=g.z; r.sub=g.sub; r.cat=categoria(r); r.dia=dia(r.c); r.h=hora(r.c);
@@ -371,9 +412,12 @@ function carregar(){
       return r;
     });
     document.getElementById('upd').textContent = fmtDH.format(new Date(j.gerado_em||Date.now())).replace(',',' às');
-    montarZonas(); aplicar();
+    montarZonas(); aplicar(); setTimeout(function(){map.invalidateSize();},50);
+    return true;
   }).catch(function(e){
+    if(e.senha){CHAVE=null;apagarChave();mostrarLogin('Senha incorreta. Confira e tente de novo.');return false;}
     err.textContent='Não consegui carregar os dados agora ('+e.message+'). Tente "Atualizar agora" em alguns segundos.'; err.style.display='block';
+    return false;
   }).finally(function(){document.getElementById('loading').classList.add('hide');});
 }
 
@@ -469,7 +513,7 @@ function popupOS(r){
    '<span class="pp-tag" style="background:'+BRILHO[r.cat]+'33;color:'+BRILHO[r.cat]+'">'+NOME[r.cat]+'</span><br>'+
    'Chegou: <b>'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</b>'+
    (r.t!=null?'<br>1º wily pegou em: <b>'+dur(r.t)+'</b>':'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: <b>'+r.nd+'</b>':'')+(r.fim?'<br>Concluída: <b>'+fmtDH.format(new Date(r.fim)).replace(',',' às')+'</b>':'')+
-   '<br><span class="pp-sm mono">OS '+String(r.os).slice(0,8)+'</span>';
+   '<br><span class="pp-sm">OS</span> <span class="mono" style="font-size:11px;color:#fff;user-select:all">'+r.os+'</span>';
 }
 function corTaxa(p){ // 0 -> azul, 50 -> amarelo, 100 -> vermelho
   var s=[[91,147,255],[255,206,84],[255,77,94]]; var t=Math.max(0,Math.min(1,p/100));
@@ -637,9 +681,10 @@ function tabela(){
   a.sort(function(x,y){var vx=x[k],vy=y[k];if(k==='st'){vx=NOME[x.cat];vy=NOME[y.cat];}if(vx==null)return 1;if(vy==null)return -1;return (vx>vy?1:vx<vy?-1:0)*dir;});
   document.getElementById('tblcount').textContent=a.length+' OS no filtro atual';
   var max=400;
-  document.getElementById('tbody').innerHTML=a.slice(0,max).map(function(r){
-    return '<tr><td>'+fmtDH.format(new Date(r.c)).replace(',',' ')+'</td><td><span class="pill" style="background:'+COR[r.cat]+'1F;color:'+(r.cat==='open'?'#4A4E5E':COR[r.cat])+'"><i style="width:8px;height:8px;border-radius:50%;background:'+COR[r.cat]+';display:inline-block"></i>'+NOME[r.cat]+'</span></td><td><b>'+r.b+'</b> <span style="color:#5E6275">· '+r.ci+'</span></td><td>'+r.z+'</td><td>'+(r.t!=null?dur(r.t):'—')+'</td><td>'+(r.nd||'')+'</td><td class="mono" style="font-size:12px;color:#5E6275" title="'+r.os+'">'+String(r.os).slice(0,8)+'</td></tr>';
+  var tb=document.getElementById('tbody'); tb.innerHTML=a.slice(0,max).map(function(r){
+    return '<tr><td>'+fmtDH.format(new Date(r.c)).replace(',',' ')+'</td><td><span class="pill" style="background:'+COR[r.cat]+'1F;color:'+(r.cat==='open'?'#4A4E5E':COR[r.cat])+'"><i style="width:8px;height:8px;border-radius:50%;background:'+COR[r.cat]+';display:inline-block"></i>'+NOME[r.cat]+'</span></td><td><b>'+r.b+'</b> <span style="color:#5E6275">· '+r.ci+'</span></td><td>'+r.z+'</td><td>'+(r.t!=null?dur(r.t):'—')+'</td><td>'+(r.nd||'')+'</td><td><button type="button" class="os-copy" data-os="'+r.os+'" title="Clique para copiar">'+r.os+'</button></td></tr>';
   }).join('')+(a.length>max?'<tr><td colspan="7" class="empty">Mostrando as primeiras '+max+'. Use a busca ou os filtros para achar uma OS.</td></tr>':'')+(a.length?'':'<tr><td colspan="7" class="empty">Nenhuma OS neste filtro.</td></tr>');
+  Array.prototype.forEach.call(tb.querySelectorAll('.os-copy'),function(b){b.onclick=function(){var t=b.dataset.os;try{navigator.clipboard.writeText(t);var o=b.textContent;b.textContent='Copiado!';setTimeout(function(){b.textContent=o;},1200);}catch(e){}};});
 }
 
 // ===== Eventos =====
@@ -654,10 +699,17 @@ Array.prototype.forEach.call(document.querySelectorAll('#modo button'),function(
 Array.prototype.forEach.call(document.querySelectorAll('#rankby .chip'),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#rankby .chip'),function(x){x.classList.remove('on');});b.classList.add('on');st.rank=b.dataset.r;ranking();};});
 document.getElementById('busca').oninput=function(e){st.busca=e.target.value;tabela();};
 Array.prototype.forEach.call(document.querySelectorAll('th[data-s]'),function(th){th.onclick=function(){var k=th.dataset.s;st.sort.dir=(st.sort.k===k?-st.sort.dir:(k==='c'?-1:1));st.sort.k=k;tabela();};});
-document.getElementById('reload').onclick=carregar;
-
-carregar();
-setInterval(carregar, 10*60*1000); // recarrega sozinho a cada 10 min
+document.getElementById('reload').onclick=function(){carregar();};
+document.getElementById('sair').onclick=function(){apagarChave();CHAVE=null;TODAS=[];VIS=[];camada.clearLayers();document.getElementById('senha').value='';mostrarLogin('Você saiu do painel.');};
+document.getElementById('loginform').onsubmit=async function(e){
+  e.preventDefault(); var sen=document.getElementById('senha').value; if(!sen)return;
+  document.getElementById('loginmsg').textContent='Conferindo…';
+  CHAVE=await sha256('radar-comgas:'+sen);
+  carregar(document.getElementById('lembrar').checked);
+};
+CHAVE=lerChave();
+if(CHAVE) carregar(); else mostrarLogin();
+setInterval(function(){if(CHAVE)carregar();}, 10*60*1000); // recarrega sozinho a cada 10 min
 })();
 </script>
 </body>
