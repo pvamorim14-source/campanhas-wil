@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Comgás · Time Metropolitana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#03103E; --ink:#1A1A2B; --orange:#DE8B3C; --red:#CD3844;
+  --bg:#F4F2EE; --card:#FFFFFF; --line:#E3E0D9; --muted:#5E6275; --soft:#EEF0F6;
+  --c-ok:#2E6BD9; --c-none:#CD3844; --c-quit:#DE8B3C; --c-open:#8A8FA3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;font-size:14px}
+button,input,select{font-family:inherit}
+.top{background:var(--navy);color:#fff;padding:22px 28px 26px}
+.top-in{max-width:1440px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;justify-content:space-between}
+.eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--orange);font-weight:700}
+h1{font-family:'Space Mono',monospace;font-size:30px;line-height:1.1;margin:6px 0 6px;letter-spacing:-.02em}
+.sub{color:#C9CDE0;font-size:14px;max-width:640px;line-height:1.45}
+.upd{display:flex;align-items:center;gap:10px;color:#C9CDE0;font-size:12.5px}
+.upd b{color:#fff;font-weight:600}
+.btn{border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:12.5px;cursor:pointer;min-height:36px}
+.btn:hover{background:#fff;color:var(--navy)}
+.dot-live{width:8px;height:8px;border-radius:50%;background:#3FD08A;box-shadow:0 0 0 4px rgba(63,208,138,.2)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px 40px}
+.filters{position:sticky;top:0;z-index:1000;background:var(--bg);padding:14px 0 12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line)}
+.fgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flabel{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--navy)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.st{display:inline-flex;align-items:center;gap:7px}
+.chip.st i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.st.off{opacity:.45;text-decoration:line-through}
+select,input[type=date],input[type=search]{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;min-height:34px;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.kpi .lb{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:7px}
+.kpi .lb i{width:9px;height:9px;border-radius:50%}
+.kpi .vl{font-family:'Space Mono',monospace;font-size:30px;font-weight:700;color:var(--navy);line-height:1.1}
+.kpi .vl small{font-family:Montserrat;font-size:14px;color:var(--muted);font-weight:600;margin-left:4px}
+.kpi .dl{font-size:12px;color:var(--muted)}
+.kpi .dl b.up-bad,.kpi .dl b.down-good{color:#B8283A}
+.kpi .dl b.down-bad{color:#B8283A}
+.kpi .dl b.good{color:#1E7A52}
+.kpi .dl b.bad{color:#B8283A}
+.bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex;margin-top:6px}
+.bar span{display:block;height:100%}
+.grid-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+@media (max-width:1050px){.grid-main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h2{font-family:'Space Mono',monospace;font-size:16px;margin:0 0 4px;color:var(--navy)}
+.card .hint{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink);min-height:32px}
+.seg button.on{background:var(--navy);color:#fff}
+#map{height:600px;border-radius:14px;border:1px solid var(--line);z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend .grad{width:90px;height:10px;border-radius:6px;background:linear-gradient(90deg,#2E6BD9,#F2C14E,#CD3844)}
+.rank{display:flex;flex-direction:column;gap:2px;max-height:610px;overflow:auto;margin:0 -6px;padding:0 6px}
+.rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;border-radius:10px;cursor:pointer;border:0;background:transparent;text-align:left;width:100%;color:inherit}
+.rk:hover{background:var(--soft)}
+.rk .n{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)}
+.rk .nm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .cz{font-size:11.5px;color:var(--muted);font-weight:500}
+.rk .pc{font-family:'Space Mono',monospace;font-weight:700;font-size:14px;text-align:right}
+.rk .pc small{display:block;font-family:Montserrat;font-size:11px;font-weight:600;color:var(--muted)}
+.rk .bar{grid-column:2/4;margin-top:2px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media (max-width:1050px){.grid-2{grid-template-columns:1fr}}
+.chartbox{position:relative;height:280px}
+.zonas{display:flex;flex-direction:column;gap:10px}
+.zn{display:grid;grid-template-columns:170px minmax(0,1fr) 64px;gap:12px;align-items:center;font-size:13px;border:0;background:transparent;text-align:left;width:100%;padding:8px;border-radius:10px;cursor:pointer;color:inherit}
+.zn:hover{background:var(--soft)}
+.zn .nm{font-weight:700}
+.zn .nm small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.zn .bar{height:16px;margin:0;border-radius:6px}
+.zn .pc{font-family:'Space Mono',monospace;font-weight:700;text-align:right}
+@media (max-width:640px){.zn{grid-template-columns:110px minmax(0,1fr) 56px}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1.5px solid var(--line);cursor:pointer;white-space:nowrap;position:sticky;top:0;background:#fff}
+td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:hover td{background:#FAFAF8}
+.tbl{max-height:460px;overflow:auto;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.mono{font-family:'Space Mono',monospace}
+.tblhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 14px}
+.ins{background:#fff;border:1px solid var(--line);border-left:0;border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.5}
+.ins b{color:var(--navy)}
+.ins .t{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.loading{position:fixed;inset:0;background:rgba(244,242,238,.85);display:flex;align-items:center;justify-content:center;z-index:5000;font-family:'Space Mono',monospace;color:var(--navy);font-size:15px;flex-direction:column;gap:10px}
+.loading.hide{display:none}
+.err{background:#FDECEE;color:#8E1F2D;border:1px solid #F3C3CA;border-radius:12px;padding:12px 14px;margin-top:14px;display:none}
+.leaflet-popup-content{font-family:Montserrat;font-size:12.5px;line-height:1.5;margin:12px 14px}
+.leaflet-popup-content b{color:var(--navy)}
+.foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6}
+@media (max-width:640px){
+  .top{padding:18px 16px 20px} h1{font-size:23px}
+  .wrap{padding:0 14px 30px} #map{height:430px}
+  .filters{position:static}
+  .kpi .vl{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div>Carregando as OS da Comgás…</div></div>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="eyebrow">WIL · CUSTOMER SUCCESS · TIME METROPOLITANA</div>
+      <h1>Radar Comgás</h1>
+      <div class="sub">Onde as OS da Comgás estão sendo concluídas e onde estamos perdendo, por bairro e por zona. Os dados vêm direto do sistema toda vez que a página abre.</div>
+    </div>
+    <div class="upd"><span class="dot-live"></span><span>Atualizado <b id="upd">—</b></span><button class="btn" id="reload" type="button">Atualizar agora</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="fgroup" id="periodos">
+      <span class="flabel">Período</span>
+      <button class="chip" data-p="hoje" type="button">Hoje</button>
+      <button class="chip" data-p="ontem" type="button">Ontem</button>
+      <button class="chip on" data-p="7" type="button">7 dias</button>
+      <button class="chip" data-p="30" type="button">30 dias</button>
+      <button class="chip" data-p="90" type="button">90 dias</button>
+      <label class="flabel" for="d1" style="margin-left:6px">de</label><input type="date" id="d1">
+      <label class="flabel" for="d2">até</label><input type="date" id="d2">
+    </div>
+    <div class="fgroup">
+      <label class="flabel" for="zona">Região</label>
+      <select id="zona"></select>
+    </div>
+    <div class="fgroup" id="stchips">
+      <span class="flabel">Mostrar</span>
+    </div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="insights" id="insights"></section>
+
+  <section class="grid-main">
+    <div class="card">
+      <div class="maphead">
+        <div>
+          <h2>Mapa das OS</h2>
+          <p class="hint" id="maphint">Cada ponto é uma OS. Clique para ver os detalhes.</p>
+        </div>
+        <div class="seg" id="modo">
+          <button class="on" data-m="pontos" type="button">Pontos</button>
+          <button data-m="calor" type="button">Calor das perdas</button>
+          <button data-m="bairros" type="button">Por bairro</button>
+        </div>
+      </div>
+      <div id="map" role="region" aria-label="Mapa das OS da Comgás"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card">
+      <h2>Onde mais perdemos</h2>
+      <p class="hint">Bairros com 3 OS ou mais no período, ordenados pelo número de OS perdidas. Clique para ir até o bairro no mapa.</p>
+      <div class="tabs" id="rankby">
+        <button class="chip on" data-r="perdas" type="button">Mais perdas</button>
+        <button class="chip" data-r="taxa" type="button">Maior % de perda</button>
+        <button class="chip" data-r="desist" type="button">Mais desistências</button>
+      </div>
+      <div class="rank" id="rank"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Dia a dia</h2>
+      <p class="hint">OS recebidas por dia e o que aconteceu com cada uma. A linha mostra o % perdido.</p>
+      <div class="chartbox"><canvas id="chDia" aria-label="Gráfico diário" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Por zona</h2>
+      <p class="hint">Como cada região está indo no período. Clique numa zona para filtrar.</p>
+      <div class="zonas" id="zonas"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Hora em que a OS chega</h2>
+      <p class="hint">OS que chegam em cada horário e quantas delas perdemos. Ajuda a ver quando falta gente na rua.</p>
+      <div class="chartbox"><canvas id="chHora" aria-label="Gráfico por hora" role="img"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Quanto tempo até um wily pegar</h2>
+      <p class="hint">Tempo entre a OS chegar e o primeiro wily pegar, nas OS que alguém pegou.</p>
+      <div class="chartbox"><canvas id="chTempo" aria-label="Gráfico de tempo até pegar" role="img"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <div class="tblhead">
+      <div><h2>Lista de OS</h2><p class="hint" style="margin:0" id="tblcount"></p></div>
+      <input type="search" id="busca" placeholder="Buscar bairro, cidade ou nº da OS" aria-label="Buscar OS" style="min-width:260px">
+    </div>
+    <div class="tbl"><table>
+      <thead><tr>
+        <th data-s="c">Chegou</th><th data-s="st">Situação</th><th data-s="b">Bairro</th><th data-s="z">Região</th><th data-s="t">Até pegar</th><th data-s="nd">Desistências</th><th data-s="os">OS</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">
+    <b>Como ler.</b> <b>Concluída:</b> a OS foi feita. <b>Perdida, ninguém pegou:</b> a Comgás cancelou e nenhum wily chegou a pegar a OS. <b>Perdida, wily desistiu:</b> a Comgás cancelou depois que pelo menos um wily pegou a OS e desistiu. <b>Em aberto:</b> ainda sem desfecho.
+    A região dentro de São Paulo é estimada pela subprefeitura mais próxima do ponto. Para não expor endereços, cada ponto fica num raio de cerca de 100 m do local real. Dados dos últimos 90 dias.
+  </p>
+</div>
+
+<script>
+(function(){
+// ===== CONFIGURAÇÃO =====
+var FONTE = 'https://automacoes.anxparticipacoes.com.br/webhook/comgas-mapa-metropolitana?t=6e684f9b055e0e822fc31ba8886e3dc7';
+var TZ = 'America/Sao_Paulo';
+var COR = {ok:'#2E6BD9', none:'#CD3844', quit:'#DE8B3C', open:'#8A8FA3'};
+var NOME = {ok:'Concluída', none:'Perdida · ninguém pegou', quit:'Perdida · wily desistiu', open:'Em aberto'};
+
+// Subprefeituras de São Paulo (centro aproximado) para estimar a zona
+var SUBS = [
+ ['Perus','Norte',-23.405,-46.753],['Pirituba/Jaraguá','Norte',-23.475,-46.735],['Freguesia/Brasilândia','Norte',-23.468,-46.695],['Casa Verde','Norte',-23.505,-46.66],['Santana/Tucuruvi','Norte',-23.48,-46.62],['Jaçanã/Tremembé','Norte',-23.45,-46.585],['Vila Maria/Vila Guilherme','Norte',-23.512,-46.585],
+ ['Lapa','Oeste',-23.52,-46.71],['Butantã','Oeste',-23.578,-46.735],['Pinheiros','Oeste',-23.567,-46.69],
+ ['Sé','Centro',-23.548,-46.638],
+ ['Vila Mariana','Sul',-23.592,-46.635],['Ipiranga','Sul',-23.61,-46.603],['Santo Amaro','Sul',-23.643,-46.703],['Jabaquara','Sul',-23.645,-46.647],['Cidade Ademar','Sul',-23.682,-46.655],['Campo Limpo','Sul',-23.645,-46.765],["M'Boi Mirim",'Sul',-23.69,-46.77],['Capela do Socorro','Sul',-23.72,-46.7],['Parelheiros','Sul',-23.83,-46.73],
+ ['Mooca','Leste',-23.56,-46.595],['Aricanduva/Formosa','Leste',-23.565,-46.515],['Penha','Leste',-23.525,-46.54],['Ermelino Matarazzo','Leste',-23.495,-46.48],['São Miguel','Leste',-23.498,-46.445],['Itaim Paulista','Leste',-23.5,-46.4],['Guaianases','Leste',-23.545,-46.415],['Itaquera','Leste',-23.545,-46.46],['São Mateus','Leste',-23.6,-46.48],['Cidade Tiradentes','Leste',-23.585,-46.405],['Vila Prudente','Leste',-23.585,-46.58],['Sapopemba','Leste',-23.603,-46.51]
+];
+function norm(s){return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function regiao(cidade, la, lo){
+  var c = norm(cidade);
+  if(c==='sao paulo'){
+    if(la==null||lo==null) return {z:'SP · sem localização', sub:''};
+    var best=null, bd=1e9;
+    for(var i=0;i<SUBS.length;i++){var s=SUBS[i];var d=(s[2]-la)*(s[2]-la)+(s[3]-lo)*(s[3]-lo)*0.84;if(d<bd){bd=d;best=s;}}
+    return {z:'SP · Zona '+best[1], sub:best[0]};
+  }
+  if(c==='osasco'||c==='barueri'||c==='carapicuiba') return {z:'Osasco e Barueri', sub:cidade};
+  if(c==='guarulhos') return {z:'Guarulhos', sub:'Guarulhos'};
+  if(['santo andre','sao bernardo do campo','sao caetano do sul','diadema','maua','ribeirao pires'].indexOf(c)>=0) return {z:'ABC e Diadema', sub:cidade};
+  return {z:cidade||'Outras', sub:cidade};
+}
+var ORDEM_Z = ['SP · Zona Norte','SP · Zona Sul','SP · Zona Leste','SP · Zona Oeste','SP · Zona Centro','Osasco e Barueri','Guarulhos','ABC e Diadema'];
+
+// ===== Estado =====
+var TODAS = [];   // todas as OS
+var VIS = [];     // OS do período + região (antes do filtro de status)
+var st = {per:'7', d1:null, d2:null, zona:'', show:{ok:true,none:true,quit:true,open:true}, modo:'pontos', rank:'perdas', busca:'', sort:{k:'c',dir:-1}};
+
+// datas no fuso de São Paulo
+var fmtDia = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+var fmtHora = new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',hour12:false});
+var fmtDH = new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function dia(ms){return fmtDia.format(new Date(ms));}
+function hora(ms){return parseInt(fmtHora.format(new Date(ms)),10)%24;}
+function addDias(iso, n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function br(iso){return iso.slice(8,10)+'/'+iso.slice(5,7);}
+
+function categoria(r){
+  if(r.st==='solucionada') return 'ok';
+  if(r.st==='cancelada'||r.st==='nao solucionada') return (r.p||r.nd>0)?'quit':'none';
+  return 'open';
+}
+
+// ===== Carregar =====
+function carregar(){
+  document.getElementById('loading').classList.remove('hide');
+  var err=document.getElementById('err'); err.style.display='none';
+  fetch(FONTE,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.rows) throw new Error(j&&j.erro?j.erro:'resposta vazia');
+    TODAS = j.rows.map(function(a){
+      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||''};
+      var g=regiao(r.ci,r.la,r.lo); r.z=g.z; r.sub=g.sub; r.cat=categoria(r); r.dia=dia(r.c); r.h=hora(r.c);
+      r.t = r.p? Math.max(0,Math.round((r.p-r.c)/60000)) : null;
+      return r;
+    });
+    document.getElementById('upd').textContent = fmtDH.format(new Date(j.gerado_em||Date.now())).replace(',',' às');
+    montarZonas(); aplicar();
+  }).catch(function(e){
+    err.textContent='Não consegui carregar os dados agora ('+e.message+'). Tente "Atualizar agora" em alguns segundos.'; err.style.display='block';
+  }).finally(function(){document.getElementById('loading').classList.add('hide');});
+}
+
+function montarZonas(){
+  var sel=document.getElementById('zona'); var atual=sel.value;
+  var zs={}; TODAS.forEach(function(r){zs[r.z]=1;});
+  var lista=ORDEM_Z.filter(function(z){return zs[z];}).concat(Object.keys(zs).filter(function(z){return ORDEM_Z.indexOf(z)<0;}).sort());
+  sel.innerHTML='<option value="">Todas as regiões</option>'+lista.map(function(z){return '<option>'+z+'</option>';}).join('');
+  sel.value=atual||st.zona||'';
+}
+
+function intervalo(){
+  var hoje=dia(Date.now());
+  if(st.per==='custom') return [st.d1||'2000-01-01', st.d2||hoje];
+  if(st.per==='hoje') return [hoje,hoje];
+  if(st.per==='ontem'){var o=addDias(hoje,-1);return [o,o];}
+  var n=parseInt(st.per,10); return [addDias(hoje,-(n-1)),hoje];
+}
+
+// ===== Aplicar filtros =====
+function aplicar(){
+  var iv=intervalo();
+  document.getElementById('d1').value=iv[0]; document.getElementById('d2').value=iv[1];
+  VIS = TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona);});
+  // período anterior de mesmo tamanho
+  var dias=Math.round((new Date(iv[1])-new Date(iv[0]))/864e5)+1;
+  var a0=addDias(iv[0],-dias), a1=addDias(iv[0],-1);
+  var ANT = TODAS.filter(function(r){return r.dia>=a0&&r.dia<=a1&&(!st.zona||r.z===st.zona);});
+  kpis(VIS, ANT, dias);
+  insights(VIS);
+  mapa(); ranking(); grafDia(iv); zonas(); grafHora(); grafTempo(); tabela();
+}
+function shown(r){return st.show[r.cat];}
+
+// ===== KPIs =====
+function conta(arr){var o={n:arr.length,ok:0,none:0,quit:0,open:0,t:[]};arr.forEach(function(r){o[r.cat]++;if(r.t!=null)o.t.push(r.t);});o.fech=o.ok+o.none+o.quit;o.perd=o.none+o.quit;return o;}
+function mediana(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y;});var h=Math.floor(a.length/2);return a.length%2?a[h]:Math.round((a[h-1]+a[h])/2);}
+function pct(a,b){return b?Math.round(a*100/b):0;}
+function dur(m){if(m==null)return '—';if(m<60)return m+'\u00a0min';var h=Math.floor(m/60),mm=m%60;return h+'h'+(mm?String(mm).padStart(2,'0'):'');}
+function delta(v,ant,maiorMelhor,unid){
+  if(ant==null||isNaN(ant))return '<span>sem período anterior</span>';
+  var d=v-ant; if(d===0) return '<span>igual ao período anterior</span>';
+  var bom = maiorMelhor? d>0 : d<0;
+  return '<b class="'+(bom?'good':'bad')+'">'+(d>0?'▲ +':'▼ −')+Math.abs(d)+(unid||'')+'</b> vs período anterior';
+}
+function kpis(A, B, dias){
+  var a=conta(A), b=conta(B);
+  var tA=mediana(a.t), tB=mediana(b.t);
+  var tx=pct(a.ok,a.fech), txB=b.fech?pct(b.ok,b.fech):null;
+  var html='';
+  html+=card('Recebidas','',a.n,'<small>OS</small>',delta(a.n,B.length?b.n:null,true),'');
+  html+=card('Concluídas',COR.ok,a.ok,'<small>'+tx+'% das fechadas</small>',delta(tx,txB,true,' p.p.'),barra([[a.ok,COR.ok],[a.none,COR.none],[a.quit,COR.quit]]));
+  html+=card('Perdidas · ninguém pegou',COR.none,a.none,'<small>'+pct(a.none,a.fech)+'%</small>',delta(a.none,B.length?b.none:null,false),'');
+  html+=card('Perdidas · wily desistiu',COR.quit,a.quit,'<small>'+pct(a.quit,a.fech)+'%</small>',delta(a.quit,B.length?b.quit:null,false),'');
+  html+=card('Até o 1º wily pegar','',tA==null?'—':dur(tA),'<small>mediana</small>',tB==null||tA==null?'<span>sem comparação</span>':delta(tA,tB,false,' min'),'');
+  html+=card('Em aberto',COR.open,a.open,'<small>agora</small>','<span>ainda sem desfecho</span>','');
+  document.getElementById('kpis').innerHTML=html;
+}
+function card(lb,cor,v,sm,dl,extra){return '<div class="kpi"><div class="lb">'+(cor?'<i style="background:'+cor+'"></i>':'')+lb+'</div><div class="vl">'+v+sm+'</div><div class="dl">'+dl+'</div>'+extra+'</div>';}
+function barra(parts){var t=parts.reduce(function(s,p){return s+p[0];},0)||1;return '<div class="bar">'+parts.map(function(p){return '<span style="width:'+(p[0]*100/t)+'%;background:'+p[1]+'"></span>';}).join('')+'</div>';}
+
+// ===== Leitura rápida =====
+function agrupar(arr,key){var g={};arr.forEach(function(r){var k=key(r);(g[k]=g[k]||[]).push(r);});return g;}
+function insights(A){
+  var el=document.getElementById('insights');
+  var a=conta(A); if(!a.n){el.innerHTML='';return;}
+  var out=[];
+  // zona com maior % de perda (mín 8 fechadas)
+  var gz=agrupar(A,function(r){return r.z;}); var pior=null;
+  Object.keys(gz).forEach(function(z){var c=conta(gz[z]);if(c.fech>=8){var p=pct(c.perd,c.fech);if(!pior||p>pior.p)pior={z:z,p:p,n:c.perd,f:c.fech};}});
+  if(pior) out.push(['Região mais difícil','<b>'+pior.z+'</b> perdeu <b>'+pior.p+'%</b> das OS fechadas ('+pior.n+' de '+pior.f+').']);
+  // horário
+  var cedo=A.filter(function(r){return r.h<10;}), tarde=A.filter(function(r){return r.h>=12;});
+  var cc=conta(cedo), ct=conta(tarde);
+  if(cc.fech>=8&&ct.fech>=8) out.push(['Horário','OS que chegam <b>antes das 10h</b> perdem <b>'+pct(cc.perd,cc.fech)+'%</b>; as que chegam <b>depois do meio-dia</b> perdem <b>'+pct(ct.perd,ct.fech)+'%</b>.']);
+  // desistência
+  var pegas=A.filter(function(r){return r.p;}); var desist=pegas.filter(function(r){return r.cat==='quit';}).length;
+  if(pegas.length>=8) out.push(['Desistência','De cada 100 OS que algum wily pegou, <b>'+pct(desist,pegas.length)+'</b> acabaram perdidas mesmo assim.']);
+  el.innerHTML=out.map(function(o){return '<div class="ins"><div class="t">'+o[0]+'</div>'+o[1]+'</div>';}).join('');
+}
+
+// ===== Mapa =====
+var map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([-23.57,-46.6],10);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+var camada=L.layerGroup().addTo(map); var heat=null; var primeiroAjuste=true;
+function popupOS(r){
+  return '<b>'+r.b+'</b> · '+r.ci+'<br><span style="color:'+COR[r.cat]+';font-weight:700">'+NOME[r.cat]+'</span><br>Chegou: '+fmtDH.format(new Date(r.c)).replace(',',' às')+
+   (r.t!=null?'<br>1º wily pegou em: '+dur(r.t):'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: '+r.nd:'')+(r.fim?'<br>Concluída: '+fmtDH.format(new Date(r.fim)).replace(',',' às'):'')+
+   '<br><span class="mono" style="font-size:11px;color:#5E6275">OS '+String(r.os).slice(0,8)+'</span><br><span style="font-size:11px;color:#5E6275">'+r.z+(r.sub&&r.z.indexOf('SP')===0?' · '+r.sub:'')+'</span>';
+}
+function corTaxa(p){ // 0 -> azul, 50 -> amarelo, 100 -> vermelho
+  var s=[[46,107,217],[242,193,78],[205,56,68]]; var t=Math.max(0,Math.min(1,p/100));
+  var a=t<.5?s[0]:s[1], b=t<.5?s[1]:s[2], u=t<.5?t*2:(t-.5)*2;
+  return 'rgb('+a.map(function(x,i){return Math.round(x+(b[i]-x)*u);}).join(',')+')';
+}
+function corTexto(p){return p>=60?'#B8283A':p>=35?'#9A5410':'#1F4FB0';}
+function mapa(){
+  camada.clearLayers(); if(heat){map.removeLayer(heat);heat=null;}
+  var pts=VIS.filter(function(r){return r.la!=null&&r.lo!=null;});
+  var leg=document.getElementById('legend'), hint=document.getElementById('maphint');
+  if(st.modo==='pontos'){
+    hint.textContent='Cada ponto é uma OS. Clique para ver os detalhes.';
+    pts.filter(shown).sort(function(a,b){return (a.cat==='ok')-(b.cat==='ok');}).reverse().forEach(function(r){
+      L.circleMarker([r.la,r.lo],{radius:6,color:'#fff',weight:1.2,fillColor:COR[r.cat],fillOpacity:.9}).bindPopup(popupOS(r)).addTo(camada);
+    });
+    leg.innerHTML=['ok','none','quit','open'].map(function(k){return '<span><i style="background:'+COR[k]+'"></i>'+NOME[k]+'</span>';}).join('');
+  } else if(st.modo==='calor'){
+    hint.textContent='Quanto mais quente, mais OS perdidas na área (ninguém pegou + wily desistiu).';
+    var hp=pts.filter(function(r){return r.cat==='none'||r.cat==='quit';}).map(function(r){return [r.la,r.lo,r.cat==='quit'?1:0.8];});
+    if(window.L.heatLayer){heat=L.heatLayer(hp,{radius:26,blur:22,maxZoom:13,minOpacity:.35,gradient:{0.2:'#F2C14E',0.5:'#DE8B3C',0.8:'#CD3844',1:'#7A0F22'}}).addTo(map);}
+    leg.innerHTML='<span>Poucas perdas</span><span class="grad" style="background:linear-gradient(90deg,#F2C14E,#DE8B3C,#CD3844,#7A0F22)"></span><span>Muitas perdas</span>';
+  } else {
+    hint.textContent='Cada círculo é um bairro: o tamanho mostra quantas OS chegaram e a cor mostra o % perdido.';
+    var g=agrupar(pts,function(r){return r.b+'|'+r.ci;});
+    Object.keys(g).forEach(function(k){
+      var a=g[k], c=conta(a); var la=a.reduce(function(s,r){return s+r.la;},0)/a.length, lo=a.reduce(function(s,r){return s+r.lo;},0)/a.length;
+      var p=c.fech?pct(c.perd,c.fech):0;
+      L.circleMarker([la,lo],{radius:5+Math.sqrt(a.length)*3.2,color:'#fff',weight:1.2,fillColor:c.fech?corTaxa(p):COR.open,fillOpacity:.82})
+       .bindPopup('<b>'+a[0].b+'</b> · '+a[0].ci+'<br>'+a.length+' OS · <b style="color:'+COR.ok+'">'+c.ok+' concluídas</b><br><span style="color:'+COR.none+';font-weight:700">'+c.none+' ninguém pegou</span> · <span style="color:'+COR.quit+';font-weight:700">'+c.quit+' wily desistiu</span><br>Perda: <b>'+p+'%</b> das fechadas'+(mediana(c.t)!=null?'<br>Até pegar (mediana): '+dur(mediana(c.t)):''))
+       .addTo(camada);
+    });
+    leg.innerHTML='<span>0% perdido</span><span class="grad"></span><span>100% perdido</span><span style="margin-left:8px">Círculo maior = mais OS</span>';
+  }
+  if(primeiroAjuste&&pts.length){var b=L.latLngBounds(pts.map(function(r){return [r.la,r.lo];}));map.fitBounds(b.pad(0.05));primeiroAjuste=false;}
+}
+
+// ===== Ranking =====
+function ranking(){
+  var g=agrupar(VIS,function(r){return r.b+'|'+r.ci;}); var lst=[];
+  Object.keys(g).forEach(function(k){var a=g[k];var c=conta(a);if(a.length<3)return;lst.push({b:a[0].b,ci:a[0].ci,z:a[0].z,n:a.length,c:c,p:pct(c.perd,c.fech),la:a.reduce(function(s,r){return s+(r.la||0);},0)/a.length,lo:a.reduce(function(s,r){return s+(r.lo||0);},0)/a.length});});
+  var f={perdas:function(x,y){return y.c.perd-x.c.perd||y.p-x.p;},taxa:function(x,y){return y.p-x.p||y.c.perd-x.c.perd;},desist:function(x,y){return y.c.quit-x.c.quit||y.p-x.p;}}[st.rank];
+  lst=lst.filter(function(x){return x.c.perd>0;}).sort(f).slice(0,40);
+  var el=document.getElementById('rank');
+  if(!lst.length){el.innerHTML='<div class="empty">Nenhum bairro com perdas neste filtro.</div>';return;}
+  el.innerHTML=lst.map(function(x,i){
+    return '<button class="rk" type="button" data-la="'+x.la+'" data-lo="'+x.lo+'"><span class="n">'+(i+1)+'</span><span><span class="nm" style="display:block">'+x.b+'</span><span class="cz">'+x.ci+' · '+x.n+' OS</span></span><span class="pc" style="color:'+corTexto(x.p)+'">'+x.p+'%<small>'+x.c.perd+(x.c.perd===1?' perdida':' perdidas')+'</small></span>'+barra([[x.c.ok,COR.ok],[x.c.none,COR.none],[x.c.quit,COR.quit],[x.c.open,COR.open]])+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.rk'),function(b){b.onclick=function(){map.setView([+b.dataset.la,+b.dataset.lo],14);if(st.modo==='calor'){setModo('bairros');}document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});};});
+}
+
+// ===== Gráficos =====
+Chart.defaults.font.family='Montserrat'; Chart.defaults.color='#5E6275';
+var chDia=null, chHora=null, chTempo=null;
+function grafDia(iv){
+  var dias=[]; for(var d=iv[0]; d<=iv[1]; d=addDias(d,1)){dias.push(d); if(dias.length>120)break;}
+  var g=agrupar(VIS,function(r){return r.dia;});
+  var ser={ok:[],none:[],quit:[],open:[],p:[]};
+  dias.forEach(function(d){var c=conta(g[d]||[]);ser.ok.push(c.ok);ser.none.push(c.none);ser.quit.push(c.quit);ser.open.push(c.open);ser.p.push(c.fech?pct(c.perd,c.fech):null);});
+  var data={labels:dias.map(br),datasets:[
+    {type:'line',label:'% perdido',data:ser.p,yAxisID:'y2',borderColor:'#03103E',backgroundColor:'#03103E',pointRadius:3,tension:0,spanGaps:false,order:0},
+    {label:NOME.ok,data:ser.ok,backgroundColor:COR.ok,stack:'s',order:1},
+    {label:NOME.none,data:ser.none,backgroundColor:COR.none,stack:'s',order:1},
+    {label:NOME.quit,data:ser.quit,backgroundColor:COR.quit,stack:'s',order:1},
+    {label:NOME.open,data:ser.open,backgroundColor:COR.open,stack:'s',order:1}]};
+  var opt={maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,title:{display:true,text:'OS'}},y2:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:function(v){return v+'%';}}}}};
+  if(chDia){chDia.data=data;chDia.update();}else chDia=new Chart(document.getElementById('chDia'),{type:'bar',data:data,options:opt});
+}
+function grafHora(){
+  var hs=[]; for(var h=6;h<=19;h++)hs.push(h);
+  var g=agrupar(VIS,function(r){return r.h;}); var ok=[],pe=[],p=[];
+  hs.forEach(function(h){var c=conta(g[h]||[]);ok.push(c.ok);pe.push(c.perd);p.push(c.fech>=5?pct(c.perd,c.fech):null);});
+  var data={labels:hs.map(function(h){return h+'h';}),datasets:[
+    {type:'line',label:'% perdido (horas com 5 OS ou mais)',data:p,yAxisID:'y2',borderColor:'#03103E',backgroundColor:'#03103E',pointRadius:3,tension:0,spanGaps:false},
+    {label:'Concluídas',data:ok,backgroundColor:COR.ok,stack:'s'},{label:'Perdidas',data:pe,backgroundColor:COR.none,stack:'s'}]};
+  var opt={maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true},y2:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:function(v){return v+'%';}}}}};
+  if(chHora){chHora.data=data;chHora.update();}else chHora=new Chart(document.getElementById('chHora'),{type:'bar',data:data,options:opt});
+}
+function grafTempo(){
+  var faixas=[['até 10 min',0,10],['10–30 min',11,30],['30–60 min',31,60],['1–2 h',61,120],['2–4 h',121,240],['mais de 4 h',241,1e9]];
+  var ok=[],qu=[];
+  faixas.forEach(function(f){var a=VIS.filter(function(r){return r.t!=null&&r.t>=f[1]&&r.t<=f[2];});ok.push(a.filter(function(r){return r.cat==='ok';}).length);qu.push(a.filter(function(r){return r.cat==='quit';}).length);});
+  var data={labels:faixas.map(function(f){return f[0];}),datasets:[{label:'Concluídas',data:ok,backgroundColor:COR.ok,stack:'s'},{label:'Perdidas · wily desistiu',data:qu,backgroundColor:COR.quit,stack:'s'}]};
+  var opt={maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,title:{display:true,text:'OS'}}}};
+  if(chTempo){chTempo.data=data;chTempo.update();}else chTempo=new Chart(document.getElementById('chTempo'),{type:'bar',data:data,options:opt});
+}
+
+// ===== Zonas =====
+function zonas(){
+  var iv=intervalo();
+  var base=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1];});
+  var g=agrupar(base,function(r){return r.z;});
+  var lst=ORDEM_Z.filter(function(z){return g[z];}).concat(Object.keys(g).filter(function(z){return ORDEM_Z.indexOf(z)<0;}));
+  var el=document.getElementById('zonas');
+  if(!lst.length){el.innerHTML='<div class="empty">Sem OS no período.</div>';return;}
+  el.innerHTML=lst.map(function(z){var c=conta(g[z]);var p=pct(c.perd,c.fech);
+    return '<button class="zn" type="button" data-z="'+z+'" style="'+(st.zona===z?'background:#EEF0F6':'')+'"><span class="nm">'+z+'<small>'+c.n+' OS · '+c.perd+' perdidas</small></span>'+barra([[c.ok,COR.ok],[c.none,COR.none],[c.quit,COR.quit],[c.open,COR.open]])+'<span class="pc" style="color:'+corTexto(p)+'">'+p+'%</span></button>';}).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.zn'),function(b){b.onclick=function(){st.zona=(st.zona===b.dataset.z?'':b.dataset.z);document.getElementById('zona').value=st.zona;primeiroAjuste=true;aplicar();};});
+}
+
+// ===== Tabela =====
+function tabela(){
+  var q=norm(st.busca);
+  var a=VIS.filter(shown).filter(function(r){return !q||norm(r.b+' '+r.ci+' '+r.os+' '+r.z).indexOf(q)>=0;});
+  var k=st.sort.k, dir=st.sort.dir;
+  a.sort(function(x,y){var vx=x[k],vy=y[k];if(k==='st'){vx=NOME[x.cat];vy=NOME[y.cat];}if(vx==null)return 1;if(vy==null)return -1;return (vx>vy?1:vx<vy?-1:0)*dir;});
+  document.getElementById('tblcount').textContent=a.length+' OS no filtro atual';
+  var max=400;
+  document.getElementById('tbody').innerHTML=a.slice(0,max).map(function(r){
+    return '<tr><td>'+fmtDH.format(new Date(r.c)).replace(',',' ')+'</td><td><span class="pill" style="background:'+COR[r.cat]+'1F;color:'+(r.cat==='open'?'#4A4E5E':COR[r.cat])+'"><i style="width:8px;height:8px;border-radius:50%;background:'+COR[r.cat]+';display:inline-block"></i>'+NOME[r.cat]+'</span></td><td><b>'+r.b+'</b> <span style="color:#5E6275">· '+r.ci+'</span></td><td>'+r.z+'</td><td>'+(r.t!=null?dur(r.t):'—')+'</td><td>'+(r.nd||'')+'</td><td class="mono" style="font-size:12px;color:#5E6275" title="'+r.os+'">'+String(r.os).slice(0,8)+'</td></tr>';
+  }).join('')+(a.length>max?'<tr><td colspan="7" class="empty">Mostrando as primeiras '+max+'. Use a busca ou os filtros para achar uma OS.</td></tr>':'')+(a.length?'':'<tr><td colspan="7" class="empty">Nenhuma OS neste filtro.</td></tr>');
+}
+
+// ===== Eventos =====
+Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),function(b){b.onclick=function(){
+  Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),function(x){x.classList.remove('on');});b.classList.add('on');st.per=b.dataset.p;aplicar();};});
+['d1','d2'].forEach(function(id){document.getElementById(id).onchange=function(){st.per='custom';st.d1=document.getElementById('d1').value;st.d2=document.getElementById('d2').value;Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),function(x){x.classList.remove('on');});aplicar();};});
+document.getElementById('zona').onchange=function(e){st.zona=e.target.value;primeiroAjuste=true;aplicar();};
+var stc=document.getElementById('stchips');
+['ok','none','quit','open'].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip st';b.innerHTML='<i style="background:'+COR[k]+'"></i>'+NOME[k];b.onclick=function(){st.show[k]=!st.show[k];b.classList.toggle('off',!st.show[k]);mapa();tabela();};stc.appendChild(b);});
+function setModo(m){st.modo=m;Array.prototype.forEach.call(document.querySelectorAll('#modo button'),function(x){x.classList.toggle('on',x.dataset.m===m);});mapa();}
+Array.prototype.forEach.call(document.querySelectorAll('#modo button'),function(b){b.onclick=function(){setModo(b.dataset.m);};});
+Array.prototype.forEach.call(document.querySelectorAll('#rankby .chip'),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll('#rankby .chip'),function(x){x.classList.remove('on');});b.classList.add('on');st.rank=b.dataset.r;ranking();};});
+document.getElementById('busca').oninput=function(e){st.busca=e.target.value;tabela();};
+Array.prototype.forEach.call(document.querySelectorAll('th[data-s]'),function(th){th.onclick=function(){var k=th.dataset.s;st.sort.dir=(st.sort.k===k?-st.sort.dir:(k==='c'?-1:1));st.sort.k=k;tabela();};});
+document.getElementById('reload').onclick=carregar;
+
+carregar();
+setInterval(carregar, 10*60*1000); // recarrega sozinho a cada 10 min
+})();
+</script>
+</body>
+</html>
