@@ -63,12 +63,13 @@ select,input[type=date],input[type=search]{border:1.5px solid var(--line);backgr
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink);min-height:32px}
 .seg button.on{background:var(--navy);color:#fff}
-#map{height:600px;border-radius:14px;border:1px solid var(--line);z-index:1}
+#map{z-index:1}
+.grid-main > .mapcard{grid-column:1/-1}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .legend .grad{width:90px;height:10px;border-radius:6px;background:linear-gradient(90deg,#2E6BD9,#F2C14E,#CD3844)}
-.rank{display:flex;flex-direction:column;gap:2px;max-height:610px;overflow:auto;margin:0 -6px;padding:0 6px}
+.rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 18px;max-height:520px;overflow:auto;margin:0 -6px;padding:0 6px}
 .rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;border-radius:10px;cursor:pointer;border:0;background:transparent;text-align:left;width:100%;color:inherit}
 .rk:hover{background:var(--soft)}
 .rk .n{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)}
@@ -105,12 +106,72 @@ tr:hover td{background:#FAFAF8}
 .loading{position:fixed;inset:0;background:rgba(244,242,238,.85);display:flex;align-items:center;justify-content:center;z-index:5000;font-family:'Space Mono',monospace;color:var(--navy);font-size:15px;flex-direction:column;gap:10px}
 .loading.hide{display:none}
 .err{background:#FDECEE;color:#8E1F2D;border:1px solid #F3C3CA;border-radius:12px;padding:12px 14px;margin-top:14px;display:none}
-.leaflet-popup-content{font-family:Montserrat;font-size:12.5px;line-height:1.5;margin:12px 14px}
-.leaflet-popup-content b{color:var(--navy)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0B1A4F;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12)}
+.leaflet-popup-content-wrapper{border-radius:14px}
+.leaflet-popup-content{font-family:Montserrat;font-size:12.5px;line-height:1.55;margin:12px 14px;color:#DDE2F2}
+.leaflet-popup-content b{color:#fff}
+.leaflet-container a.leaflet-popup-close-button{color:#AEB6D6}
+.pp-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:11.5px;margin:4px 0 2px}
+.pp-sm{font-size:11px;color:#9AA3C7}
+/* ---- mapa em destaque ---- */
+.mapcard{background:var(--navy);border-color:var(--navy);color:#fff;padding:18px 18px 16px}
+.mapcard h2{color:#fff;font-size:18px}
+.mapcard .hint{color:#AEB6D6}
+.mapcard .eyebrow{font-size:11px;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.maptop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:12px}
+.seg.dark{background:rgba(255,255,255,.08)}
+.seg.dark button{color:#DDE2F2}
+.seg.dark button.on{background:var(--orange);color:var(--navy)}
+.mapwrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.mapwrap #map{height:640px;border:0;border-radius:0;background:#1d1f24}
+.ov{position:absolute;z-index:600;background:rgba(3,16,62,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:14px;color:#fff}
+.ov-tl{top:12px;left:56px;padding:10px 14px;display:flex;gap:18px;align-items:center}
+.ov-tl .big{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;line-height:1}
+.ov-tl .lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#AEB6D6;font-weight:700;margin-top:3px}
+.ov-tl .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.15)}
+.ov-tr{top:12px;right:12px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;min-height:36px}
+.ov-tr:hover{background:var(--orange);color:var(--navy);border-color:var(--orange)}
+.ov-bl{left:12px;bottom:12px;padding:9px 12px;display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#DDE2F2;max-width:calc(100% - 24px)}
+.ov-bl span{display:inline-flex;align-items:center;gap:6px}
+.ov-bl i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
+.ov-bl .grad{width:90px;height:9px;border-radius:6px}
+.player{position:absolute;z-index:600;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.player .play{width:38px;height:38px;border-radius:50%;border:0;background:var(--orange);color:var(--navy);font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.player .play:hover{background:#fff}
+.player input[type=range]{width:180px;accent-color:#DE8B3C}
+.player .dlab{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;min-width:92px}
+.player .all{border:1px solid rgba(255,255,255,.25);background:transparent;color:#DDE2F2;border-radius:999px;padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;min-height:32px}
+.player .all:hover{background:rgba(255,255,255,.12)}
+.daybig{position:absolute;z-index:590;left:50%;top:50%;transform:translate(-50%,-50%);font-family:'Space Mono',monospace;font-size:64px;font-weight:700;color:rgba(255,255,255,.08);pointer-events:none;white-space:nowrap}
+.mapcard.fs{position:fixed;inset:0;z-index:4000;border-radius:0;margin:0;display:flex;flex-direction:column}
+.mapcard.fs .mapwrap{flex:1}
+.mapcard.fs #map{height:100%}
+.pulse{position:relative;width:14px;height:14px}
+.pulse b{position:absolute;inset:3px;border-radius:50%;background:#C7CBDA;box-shadow:0 0 10px #fff}
+.pulse:before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #C7CBDA;animation:pul 1.6s ease-out infinite}
+@keyframes pul{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.blab{font-family:'Space Mono',monospace;font-weight:700;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:center;line-height:1;pointer-events:none}
+.live{width:8px;height:8px;border-radius:50%;background:#3FD08A;display:inline-block;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+/* ---- animações gerais ---- */
+.bar span{animation:grow .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.kpi{transition:transform .2s ease, box-shadow .2s ease}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(3,16,62,.08)}
+.kpi:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,transparent)}
+.ins{position:relative;overflow:hidden}
+.ins:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+@media (max-width:640px){
+  .mapwrap #map{height:480px}
+  .ov-tl{left:12px;top:auto;bottom:118px;gap:12px;padding:8px 10px}.ov-tl .big{font-size:20px}
+  .player{left:12px;right:12px;bottom:12px}.player input[type=range]{flex:1;width:auto}
+  .ov-bl{top:12px;bottom:auto;left:12px;right:60px;font-size:11px;gap:8px}
+  .daybig{font-size:36px}
+}
 .foot{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.6}
 @media (max-width:640px){
   .top{padding:18px 16px 20px} h1{font-size:23px}
-  .wrap{padding:0 14px 30px} #map{height:430px}
+  .wrap{padding:0 14px 30px}
   .filters{position:static}
   .kpi .vl{font-size:24px}
 }
@@ -158,22 +219,34 @@ tr:hover td{background:#FAFAF8}
   <section class="insights" id="insights"></section>
 
   <section class="grid-main">
-    <div class="card">
-      <div class="maphead">
+    <div class="card mapcard" id="mapcard">
+      <div class="maptop">
         <div>
-          <h2>Mapa das OS</h2>
-          <p class="hint" id="maphint">Cada ponto é uma OS. Clique para ver os detalhes.</p>
+          <div class="eyebrow"><span class="live"></span>MAPA DAS OS DA COMGÁS</div>
+          <h2>Onde estamos concluindo e onde estamos perdendo</h2>
+          <p class="hint" id="maphint" style="margin:4px 0 0">Cada ponto é uma OS. Clique para ver os detalhes.</p>
         </div>
-        <div class="seg" id="modo">
+        <div class="seg dark" id="modo">
           <button class="on" data-m="pontos" type="button">Pontos</button>
           <button data-m="calor" type="button">Calor das perdas</button>
           <button data-m="bairros" type="button">Por bairro</button>
         </div>
       </div>
-      <div id="map" role="region" aria-label="Mapa das OS da Comgás"></div>
-      <div class="legend" id="legend"></div>
+      <div class="mapwrap">
+        <div id="map" role="region" aria-label="Mapa das OS da Comgás"></div>
+        <div class="daybig" id="daybig"></div>
+        <div class="ov ov-tl" id="ovstats"></div>
+        <button class="ov ov-tr" id="fs" type="button">Tela cheia</button>
+        <div class="ov ov-bl" id="legend"></div>
+        <div class="ov player" id="player">
+          <button class="play" id="play" type="button" aria-label="Reproduzir dia a dia">▶</button>
+          <input type="range" id="slider" min="0" max="0" value="0" aria-label="Escolher o dia no mapa">
+          <span class="dlab" id="dlab">Todos os dias</span>
+          <button class="all" id="todos" type="button">Ver todos</button>
+        </div>
+      </div>
     </div>
-    <div class="card">
+    <div class="card" style="grid-column:1/-1">
       <h2>Onde mais perdemos</h2>
       <p class="hint">Bairros com 3 OS ou mais no período, ordenados pelo número de OS perdidas. Clique para ir até o bairro no mapa.</p>
       <div class="tabs" id="rankby">
@@ -328,7 +401,7 @@ function aplicar(){
   var ANT = TODAS.filter(function(r){return r.dia>=a0&&r.dia<=a1&&(!st.zona||r.z===st.zona);});
   kpis(VIS, ANT, dias);
   insights(VIS);
-  mapa(); ranking(); grafDia(iv); zonas(); grafHora(); grafTempo(); tabela();
+  prepararDias(); mapa(); ranking(); grafDia(iv); zonas(); grafHora(); grafTempo(); tabela();
 }
 function shown(r){return st.show[r.cat];}
 
@@ -354,9 +427,10 @@ function kpis(A, B, dias){
   html+=card('Perdidas · wily desistiu',COR.quit,a.quit,'<small>'+pct(a.quit,a.fech)+'%</small>',delta(a.quit,B.length?b.quit:null,false),'');
   html+=card('Até o 1º wily pegar','',tA==null?'—':dur(tA),'<small>mediana</small>',tB==null||tA==null?'<span>sem comparação</span>':delta(tA,tB,false,' min'),'');
   html+=card('Em aberto',COR.open,a.open,'<small>agora</small>','<span>ainda sem desfecho</span>','');
-  document.getElementById('kpis').innerHTML=html;
+  document.getElementById('kpis').innerHTML=html; contar();
 }
-function card(lb,cor,v,sm,dl,extra){return '<div class="kpi"><div class="lb">'+(cor?'<i style="background:'+cor+'"></i>':'')+lb+'</div><div class="vl">'+v+sm+'</div><div class="dl">'+dl+'</div>'+extra+'</div>';}
+function card(lb,cor,v,sm,dl,extra){var vv=(typeof v==='number')?'<span class="cnt" data-v="'+v+'">0</span>':v;return '<div class="kpi" style="--kc:'+(cor||'#03103E')+'"><div class="lb">'+(cor?'<i style="background:'+cor+'"></i>':'')+lb+'</div><div class="vl">'+vv+sm+'</div><div class="dl">'+dl+'</div>'+extra+'</div>';}
+function contar(){var els=document.querySelectorAll('.cnt');var t0=performance.now();function f(t){var u=Math.min(1,(t-t0)/800),e=1-Math.pow(1-u,3);Array.prototype.forEach.call(els,function(el){el.textContent=Math.round(+el.dataset.v*e);});if(u<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
 function barra(parts){var t=parts.reduce(function(s,p){return s+p[0];},0)||1;return '<div class="bar">'+parts.map(function(p){return '<span style="width:'+(p[0]*100/t)+'%;background:'+p[1]+'"></span>';}).join('')+'</div>';}
 
 // ===== Leitura rápida =====
@@ -380,51 +454,113 @@ function insights(A){
 }
 
 // ===== Mapa =====
-var map=L.map('map',{zoomControl:true,preferCanvas:true,maxZoom:16}).setView([-23.57,-46.6],10);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa &copy; Esri',maxZoom:16}).addTo(map);
+var map=L.map('map',{zoomControl:true,preferCanvas:true,maxZoom:16,zoomSnap:.5}).setView([-23.57,-46.6],10);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa &copy; Esri',maxZoom:16}).addTo(map);
 map.createPane('rotulos'); map.getPane('rotulos').style.zIndex=450; map.getPane('rotulos').style.pointerEvents='none';
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'rotulos',maxZoom:16}).addTo(map);
-var camada=L.layerGroup().addTo(map); var heat=null; var primeiroAjuste=true;
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'rotulos',maxZoom:16,opacity:.85}).addTo(map);
+var camada=L.layerGroup().addTo(map); var heat=null; var primeiroAjuste=true; var animId=null;
+var BRILHO={ok:'#5B93FF', none:'#FF4D5E', quit:'#FFA94D', open:'#C7CBDA'};
+var DIAS=[]; var diaSel=null; var tocando=null;
 function popupOS(r){
-  return '<b>'+r.b+'</b> · '+r.ci+'<br><span style="color:'+COR[r.cat]+';font-weight:700">'+NOME[r.cat]+'</span><br>Chegou: '+fmtDH.format(new Date(r.c)).replace(',',' às')+
-   (r.t!=null?'<br>1º wily pegou em: '+dur(r.t):'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: '+r.nd:'')+(r.fim?'<br>Concluída: '+fmtDH.format(new Date(r.fim)).replace(',',' às'):'')+
-   '<br><span class="mono" style="font-size:11px;color:#5E6275">OS '+String(r.os).slice(0,8)+'</span><br><span style="font-size:11px;color:#5E6275">'+r.z+(r.sub&&r.z.indexOf('SP')===0?' · '+r.sub:'')+'</span>';
+  return '<b style="font-size:14px">'+r.b+'</b><br><span class="pp-sm">'+r.ci+' · '+r.z+(r.sub&&r.z.indexOf('SP')===0?' · '+r.sub:'')+'</span><br>'+
+   '<span class="pp-tag" style="background:'+BRILHO[r.cat]+'33;color:'+BRILHO[r.cat]+'">'+NOME[r.cat]+'</span><br>'+
+   'Chegou: <b>'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</b>'+
+   (r.t!=null?'<br>1º wily pegou em: <b>'+dur(r.t)+'</b>':'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: <b>'+r.nd+'</b>':'')+(r.fim?'<br>Concluída: <b>'+fmtDH.format(new Date(r.fim)).replace(',',' às')+'</b>':'')+
+   '<br><span class="pp-sm mono">OS '+String(r.os).slice(0,8)+'</span>';
 }
 function corTaxa(p){ // 0 -> azul, 50 -> amarelo, 100 -> vermelho
-  var s=[[46,107,217],[242,193,78],[205,56,68]]; var t=Math.max(0,Math.min(1,p/100));
+  var s=[[91,147,255],[255,206,84],[255,77,94]]; var t=Math.max(0,Math.min(1,p/100));
   var a=t<.5?s[0]:s[1], b=t<.5?s[1]:s[2], u=t<.5?t*2:(t-.5)*2;
   return 'rgb('+a.map(function(x,i){return Math.round(x+(b[i]-x)*u);}).join(',')+')';
 }
 function corTexto(p){return p>=60?'#B8283A':p>=35?'#9A5410':'#1F4FB0';}
+function crescer(mk){ // anima os círculos nascendo, um pouco depois do outro
+  if(animId)cancelAnimationFrame(animId);
+  var t0=performance.now(), D=650, FIM=D+550;
+  mk.forEach(function(m){m.setRadius(0.1);});
+  function passo(t){var dt=t-t0;
+    mk.forEach(function(m){var v=Math.max(0,Math.min(1,(dt-(m._atraso||0))/D)); v=1-Math.pow(1-v,3); m.setRadius(Math.max(0.1,m._r*v));});
+    if(dt<FIM) animId=requestAnimationFrame(passo); else mk.forEach(function(m){m.setRadius(m._r);});}
+  animId=requestAnimationFrame(passo);
+}
+function ptsMapa(){
+  var pts=VIS.filter(function(r){return r.la!=null&&r.lo!=null;});
+  if(diaSel) pts=pts.filter(function(r){return r.dia===diaSel;});
+  return pts;
+}
+function ovStats(pts){
+  var c=conta(pts);
+  document.getElementById('ovstats').innerHTML=
+   '<div><div class="big">'+c.n+'</div><div class="lbl">OS no mapa</div></div><div class="sep"></div>'+
+   '<div><div class="big" style="color:'+BRILHO.ok+'">'+pct(c.ok,c.fech)+'%</div><div class="lbl">concluídas</div></div><div class="sep"></div>'+
+   '<div><div class="big" style="color:'+BRILHO.none+'">'+pct(c.perd,c.fech)+'%</div><div class="lbl">perdidas</div></div>';
+  document.getElementById('daybig').textContent = diaSel? br(diaSel) : '';
+}
 function mapa(){
   camada.clearLayers(); if(heat){map.removeLayer(heat);heat=null;}
-  var pts=VIS.filter(function(r){return r.la!=null&&r.lo!=null;});
+  var pts=ptsMapa(); ovStats(pts);
   var leg=document.getElementById('legend'), hint=document.getElementById('maphint');
+  var novos=[];
   if(st.modo==='pontos'){
-    hint.textContent='Cada ponto é uma OS. Clique para ver os detalhes.';
-    pts.filter(shown).sort(function(a,b){return (a.cat==='ok')-(b.cat==='ok');}).reverse().forEach(function(r){
-      L.circleMarker([r.la,r.lo],{radius:6,color:'#fff',weight:1.2,fillColor:COR[r.cat],fillOpacity:.9}).bindPopup(popupOS(r)).addTo(camada);
+    hint.textContent='Cada ponto é uma OS. Clique para ver os detalhes. Use ▶ para ver o período dia a dia.';
+    var ord={ok:0,open:1,quit:2,none:3};
+    pts.filter(shown).sort(function(a,b){return ord[a.cat]-ord[b.cat];}).forEach(function(r,i){
+      var cor=BRILHO[r.cat];
+      if(r.cat==='open'){ L.marker([r.la,r.lo],{icon:L.divIcon({className:'',html:'<div class="pulse"><b></b></div>',iconSize:[14,14]})}).bindPopup(popupOS(r)).addTo(camada); return; }
+      var halo=L.circleMarker([r.la,r.lo],{radius:13,stroke:false,fillColor:cor,fillOpacity:r.cat==='ok'?.10:.20,interactive:false}).addTo(camada);
+      var core=L.circleMarker([r.la,r.lo],{radius:5,color:'#03103E',weight:1,fillColor:cor,fillOpacity:1}).bindPopup(popupOS(r)).addTo(camada);
+      halo._r=13; core._r=5; halo._atraso=core._atraso=Math.min(500,i*0.6); novos.push(halo,core);
     });
-    leg.innerHTML=['ok','none','quit','open'].map(function(k){return '<span><i style="background:'+COR[k]+'"></i>'+NOME[k]+'</span>';}).join('');
+    leg.innerHTML=['ok','none','quit','open'].map(function(k){return '<span style="color:'+BRILHO[k]+'"><i style="background:'+BRILHO[k]+'"></i><span style="color:#DDE2F2">'+NOME[k]+'</span></span>';}).join('');
   } else if(st.modo==='calor'){
     hint.textContent='Quanto mais quente, mais OS perdidas na área (ninguém pegou + wily desistiu).';
-    var hp=pts.filter(function(r){return r.cat==='none'||r.cat==='quit';}).map(function(r){return [r.la,r.lo,r.cat==='quit'?1:0.8];});
-    if(window.L.heatLayer){heat=L.heatLayer(hp,{radius:26,blur:22,maxZoom:13,minOpacity:.35,gradient:{0.2:'#F2C14E',0.5:'#DE8B3C',0.8:'#CD3844',1:'#7A0F22'}}).addTo(map);}
-    leg.innerHTML='<span>Poucas perdas</span><span class="grad" style="background:linear-gradient(90deg,#F2C14E,#DE8B3C,#CD3844,#7A0F22)"></span><span>Muitas perdas</span>';
+    var hp=pts.filter(function(r){return r.cat==='none'||r.cat==='quit';}).map(function(r){return [r.la,r.lo,r.cat==='quit'?1:0.85];});
+    if(window.L.heatLayer){heat=L.heatLayer(hp,{radius:28,blur:24,maxZoom:13,minOpacity:.4,gradient:{0.15:'#3B1B6B',0.35:'#B8283A',0.6:'#FF6B3D',0.8:'#FFC24D',1:'#FFF6C9'}}).addTo(map);}
+    leg.innerHTML='<span>Poucas perdas</span><span class="grad" style="background:linear-gradient(90deg,#3B1B6B,#B8283A,#FF6B3D,#FFC24D,#FFF6C9)"></span><span>Muitas perdas</span>';
   } else {
     hint.textContent='Cada círculo é um bairro: o tamanho mostra quantas OS chegaram e a cor mostra o % perdido.';
     var g=agrupar(pts,function(r){return r.b+'|'+r.ci;});
-    Object.keys(g).forEach(function(k){
+    Object.keys(g).sort(function(a,b){return g[b].length-g[a].length;}).forEach(function(k,i){
       var a=g[k], c=conta(a); var la=a.reduce(function(s,r){return s+r.la;},0)/a.length, lo=a.reduce(function(s,r){return s+r.lo;},0)/a.length;
-      var p=c.fech?pct(c.perd,c.fech):0;
-      L.circleMarker([la,lo],{radius:5+Math.sqrt(a.length)*3.2,color:'#fff',weight:1.2,fillColor:c.fech?corTaxa(p):COR.open,fillOpacity:.82})
-       .bindPopup('<b>'+a[0].b+'</b> · '+a[0].ci+'<br>'+a.length+' OS · <b style="color:'+COR.ok+'">'+c.ok+' concluídas</b><br><span style="color:'+COR.none+';font-weight:700">'+c.none+' ninguém pegou</span> · <span style="color:'+COR.quit+';font-weight:700">'+c.quit+' wily desistiu</span><br>Perda: <b>'+p+'%</b> das fechadas'+(mediana(c.t)!=null?'<br>Até pegar (mediana): '+dur(mediana(c.t)):''))
+      var p=c.fech?pct(c.perd,c.fech):0; var cor=c.fech?corTaxa(p):BRILHO.open; var rr=6+Math.sqrt(a.length)*3.6;
+      var halo=L.circleMarker([la,lo],{radius:rr+7,stroke:false,fillColor:cor,fillOpacity:.16,interactive:false}).addTo(camada);
+      var core=L.circleMarker([la,lo],{radius:rr,color:cor,weight:1.5,fillColor:cor,fillOpacity:.55})
+       .bindPopup('<b style="font-size:14px">'+a[0].b+'</b><br><span class="pp-sm">'+a[0].ci+' · '+a[0].z+'</span><br><b>'+a.length+'</b> OS · <span style="color:'+BRILHO.ok+';font-weight:700">'+c.ok+' concluídas</span><br><span style="color:'+BRILHO.none+';font-weight:700">'+c.none+' ninguém pegou</span> · <span style="color:'+BRILHO.quit+';font-weight:700">'+c.quit+' wily desistiu</span><br>Perda: <b style="color:'+cor+'">'+p+'%</b> das fechadas'+(mediana(c.t)!=null?'<br>Até pegar (mediana): <b>'+dur(mediana(c.t))+'</b>':''))
        .addTo(camada);
+      halo._r=rr+7; core._r=rr; halo._atraso=core._atraso=Math.min(500,i*3); novos.push(halo,core);
+      if(a.length>=4) L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:'<div class="blab">'+a.length+'</div>',iconSize:[30,12],iconAnchor:[15,6]})}).addTo(camada);
     });
-    leg.innerHTML='<span>0% perdido</span><span class="grad"></span><span>100% perdido</span><span style="margin-left:8px">Círculo maior = mais OS</span>';
+    leg.innerHTML='<span>0% perdido</span><span class="grad" style="background:linear-gradient(90deg,#5B93FF,#FFCE54,#FF4D5E)"></span><span>100% perdido</span><span style="margin-left:6px">Número = OS no bairro</span>';
   }
   if(primeiroAjuste&&pts.length){var b=L.latLngBounds(pts.map(function(r){return [r.la,r.lo];}));map.fitBounds(b.pad(0.05));primeiroAjuste=false;}
+  if(novos.length) crescer(novos);
 }
+// ----- reprodutor dia a dia -----
+function prepararDias(){
+  var iv=intervalo(); DIAS=[];
+  for(var d=iv[0]; d<=iv[1]; d=addDias(d,1)){ if(VIS.some(function(r){return r.dia===d;})) DIAS.push(d); if(DIAS.length>120)break; }
+  var sl=document.getElementById('slider'); sl.max=Math.max(0,DIAS.length-1);
+  if(diaSel && DIAS.indexOf(diaSel)<0) diaSel=null;
+  sl.value = diaSel? DIAS.indexOf(diaSel) : DIAS.length-1;
+  document.getElementById('dlab').textContent = diaSel? br(diaSel)+' · '+['dom','seg','ter','qua','qui','sex','sáb'][new Date(diaSel+'T12:00:00Z').getUTCDay()] : 'Todos os dias';
+}
+function irPara(i){ diaSel=DIAS[i]||null; prepararDias(); mapa(); }
+function parar(){ if(tocando){clearInterval(tocando);tocando=null;} document.getElementById('play').textContent='▶'; }
+document.getElementById('play').onclick=function(){
+  if(tocando){parar();return;}
+  if(!DIAS.length)return;
+  var i = diaSel? DIAS.indexOf(diaSel)+1 : 0; if(i>=DIAS.length) i=0;
+  this.textContent='❚❚'; irPara(i);
+  tocando=setInterval(function(){ i++; if(i>=DIAS.length){parar();return;} irPara(i); },1300);
+};
+document.getElementById('slider').oninput=function(e){ parar(); irPara(+e.target.value); };
+document.getElementById('todos').onclick=function(){ parar(); diaSel=null; prepararDias(); mapa(); };
+document.getElementById('fs').onclick=function(){
+  var c=document.getElementById('mapcard'); var on=!c.classList.contains('fs'); c.classList.toggle('fs',on);
+  this.textContent=on?'Sair da tela cheia':'Tela cheia'; document.body.style.overflow=on?'hidden':'';
+  setTimeout(function(){map.invalidateSize();},60);
+};
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('mapcard').classList.contains('fs')) document.getElementById('fs').click(); });
 
 // ===== Ranking =====
 function ranking(){
@@ -437,7 +573,7 @@ function ranking(){
   el.innerHTML=lst.map(function(x,i){
     return '<button class="rk" type="button" data-la="'+x.la+'" data-lo="'+x.lo+'"><span class="n">'+(i+1)+'</span><span><span class="nm" style="display:block">'+x.b+'</span><span class="cz">'+x.ci+' · '+x.n+' OS</span></span><span class="pc" style="color:'+corTexto(x.p)+'">'+x.p+'%<small>'+x.c.perd+(x.c.perd===1?' perdida':' perdidas')+'</small></span>'+barra([[x.c.ok,COR.ok],[x.c.none,COR.none],[x.c.quit,COR.quit],[x.c.open,COR.open]])+'</button>';
   }).join('');
-  Array.prototype.forEach.call(el.querySelectorAll('.rk'),function(b){b.onclick=function(){map.setView([+b.dataset.la,+b.dataset.lo],14);if(st.modo==='calor'){setModo('bairros');}document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});};});
+  Array.prototype.forEach.call(el.querySelectorAll('.rk'),function(b){b.onclick=function(){if(st.modo==='calor'){setModo('bairros');}map.flyTo([+b.dataset.la,+b.dataset.lo],14,{duration:1.2});document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});};});
 }
 
 // ===== Gráficos =====
