@@ -380,8 +380,10 @@ function insights(A){
 }
 
 // ===== Mapa =====
-var map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([-23.57,-46.6],10);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+var map=L.map('map',{zoomControl:true,preferCanvas:true,maxZoom:16}).setView([-23.57,-46.6],10);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Mapa &copy; Esri',maxZoom:16}).addTo(map);
+map.createPane('rotulos'); map.getPane('rotulos').style.zIndex=450; map.getPane('rotulos').style.pointerEvents='none';
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'rotulos',maxZoom:16}).addTo(map);
 var camada=L.layerGroup().addTo(map); var heat=null; var primeiroAjuste=true;
 function popupOS(r){
   return '<b>'+r.b+'</b> · '+r.ci+'<br><span style="color:'+COR[r.cat]+';font-weight:700">'+NOME[r.cat]+'</span><br>Chegou: '+fmtDH.format(new Date(r.c)).replace(',',' às')+
