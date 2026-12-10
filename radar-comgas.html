@@ -231,6 +231,17 @@ tr:hover td{background:#FAFAF8}
 .foot{margin:34px 0 0;padding:22px 0 6px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;justify-content:space-between;color:var(--muted);font-size:12.5px}
 .foot .brandlogo{color:var(--ink);width:92px;margin:0}
 @media (max-width:640px){.top{padding:16px 16px 26px}.top h1{font-size:28px}.brandlogo{width:112px}}
+
+.viewtabs{display:none;gap:6px;padding:16px 0 0}
+.viewtabs.on{display:flex}
+.viewtabs button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 18px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:40px}
+.viewtabs button:hover{border-color:var(--orange)}
+.viewtabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.wrap.vg>*:not(.filters):not(.viewtabs):not(.err):not(#view-gestao){display:none!important}
+.wrap:not(.vg)>#view-gestao{display:none}
+.gest-head{margin:18px 0 6px}
+.gest-head h2{font-family:'Space Mono',monospace;font-size:22px;letter-spacing:-.02em;color:var(--navy);margin:4px 0 6px}
+.pp-eng{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22);font-size:12.5px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -273,6 +284,7 @@ tr:hover td{background:#FAFAF8}
 </header>
 
 <div class="wrap">
+  <nav class="viewtabs" id="viewtabs" aria-label="Visões do painel"><button type="button" class="on" data-v="op">Operação</button><button type="button" data-v="gestao">Gestão</button></nav>
   <div class="filters">
     <div class="fgroup" id="periodos">
       <span class="flabel">Período</span>
@@ -300,6 +312,8 @@ tr:hover td{background:#FAFAF8}
   </div>
 
   <div class="err" id="err"></div>
+
+  <section id="view-gestao" aria-label="Gestão do engajamento"></section>
 
   <section class="kpis" id="kpis"></section>
 
@@ -440,7 +454,7 @@ function regiao(cidade, la, lo){
 var ORDEM_Z = ['SP · Zona Norte','SP · Zona Sul','SP · Zona Leste','SP · Zona Oeste','SP · Zona Centro','Osasco e Barueri','Guarulhos','ABC e Diadema'];
 
 // ===== Estado =====
-var TODAS = [];   // todas as OS
+var TODAS = []; var USU=null, GESTAO=null, VIEW='op';   // todas as OS
 var VIS = [];     // OS do período + região (antes do filtro de status)
 var st = {per:'7', d1:null, d2:null, zona:'', time:'', show:{ok:true,none:true,quit:true,open:true}, modo:'pontos', rank:'perdas', busca:'', sort:{k:'c',dir:-1}};
 
@@ -472,16 +486,19 @@ function carregar(lembrar, acao){
     if(j&&j.erro==='bloqueado'){var e2=new Error('bloqueado');e2.bloq=j.minutos||15;throw e2;}
     if(!j||!j.rows) throw new Error(j&&j.erro?j.erro:'resposta vazia');
     if(j.usuario){document.getElementById('quem').textContent=j.usuario.nome;document.getElementById('btnacessos').style.display=j.usuario.admin?'':'none';}
+    USU=j.usuario||null; GESTAO=j.gestao||null;
+    var vt=document.getElementById('viewtabs'); if(vt) vt.classList.toggle('on',!!(USU&&USU.role&&USU.role!=='operador'&&GESTAO));
+    if(!(USU&&USU.role&&USU.role!=='operador')&&VIEW==='gestao') setView('op');
     if(lembrar!==undefined) gravarChave(CHAVE,lembrar);
     document.getElementById('login').classList.add('hide');
     TODAS = j.rows.map(function(a){
-      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||'',tm:(a[12]||'O')};
+      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||'',tm:(a[12]||'O'),eg:(a[13]||null)};
       var g=regiao(r.ci,r.la,r.lo); r.z=g.z; r.sub=g.sub; r.cat=categoria(r); r.dia=dia(r.c); r.h=hora(r.c);
       r.t = r.p? Math.max(0,Math.round((r.p-r.c)/60000)) : null;
       return r;
     });
     document.getElementById('upd').textContent = fmtDH.format(new Date(j.gerado_em||Date.now())).replace(',',' às');
-    montarZonas(); aplicar(); setTimeout(function(){map.invalidateSize();},50);
+    montarZonas(); aplicar(); renderGestao(); setTimeout(function(){map.invalidateSize();},50);
     return true;
   }).catch(function(e){
     if(e.senha){CHAVE=null;apagarChave();mostrarLogin('E-mail ou senha incorretos. Depois de 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.');return false;}
@@ -518,7 +535,7 @@ function aplicar(){
   var ANT = TODAS.filter(function(r){return r.dia>=a0&&r.dia<=a1&&(!st.zona||r.z===st.zona)&&(!st.time||r.tm===st.time);});
   kpis(VIS, ANT, dias);
   insights(VIS);
-  prepararDias(); mapa(); ranking(); grafDia(iv); grafTime(); zonas(); grafHora(); grafTempo(); tabela();
+  prepararDias(); mapa(); ranking(); grafDia(iv); grafTime(); zonas(); grafHora(); grafTempo(); tabela(); renderGestao();
 }
 function shown(r){return st.show[r.cat];}
 
@@ -583,8 +600,74 @@ function popupOS(r){
    '<span class="pp-tag" style="background:'+BRILHO[r.cat]+'33;color:'+BRILHO[r.cat]+'">'+NOME[r.cat]+'</span><br>'+
    'Chegou: <b>'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</b>'+
    (r.t!=null?'<br>1º wily pegou em: <b>'+dur(r.t)+'</b>':'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: <b>'+r.nd+'</b>':'')+(r.fim?'<br>Concluída: <b>'+fmtDH.format(new Date(r.fim)).replace(',',' às')+'</b>':'')+
-   '<br><span class="pp-sm">OS</span> <span class="mono" style="font-size:11px;color:#fff;user-select:all">'+r.os+'</span>';
+   '<br><span class="pp-sm">OS</span> <span class="mono" style="font-size:11px;color:#fff;user-select:all">'+r.os+'</span>'+blocoEng(r);
 }
+
+// ===== Engajamento (ficha da OS) e aba Gestão =====
+var ORIGEM={comgas:'Comgás automático',form:'Formulário de push',filas:'Monitor de filas'};
+var chG=null;
+function blocoEng(r){
+  var g=r.eg, h='<div class="pp-eng"><b>Engajamento</b>';
+  if(!g) return h+'<br><span class="pp-sm">'+(r.cat==='open'?'Ainda sem push nem nota registrados para esta OS.':'Sem push nem nota registrados para esta OS.')+'</span></div>';
+  var te=Math.min(g[1]==null?1e18:g[1], g[5]==null?1e18:g[5]);
+  if(g[0]) h+='<br>Push: <b>'+g[0]+(g[0]>1?' envios':' envio')+'</b> · alcançou <b>'+g[3]+'</b> wilys'+(g[0]>1?' no total (último envio: '+g[2]+')':'');
+  if(g[4]) h+='<br>Notas no chat: <b>'+g[4]+'</b>'+(g[6]!=null?' · wily mais perto a <b>'+String(g[6]).replace('.',',')+' km</b>':'');
+  var apos=Math.round((te-r.c)/60000);
+  h+='<br>1º engajamento: <b>'+(apos<=0?'junto com a chegada':dur(apos)+' após a chegada')+'</b>';
+  if(r.cat==='open') h+='<br><span class="pp-sm">Situação: engajada, aguardando um wily pegar.</span>';
+  else if(r.cat==='ok'&&r.fim&&r.fim>=te) h+='<br>Concluída <b>'+dur(Math.round((r.fim-te)/60000))+'</b> após o 1º engajamento';
+  else if(r.cat==='none'||r.cat==='quit') h+='<br><span class="pp-sm">Mesmo com engajamento, a OS foi perdida.</span>';
+  return h+'</div>';
+}
+function teEng(r){var g=r.eg;if(!g)return null;return Math.min(g[1]==null?1e18:g[1], g[5]==null?1e18:g[5]);}
+function setView(v){
+  VIEW=v; var w=document.querySelector('.wrap'); w.classList.toggle('vg',v==='gestao');
+  Array.prototype.forEach.call(document.querySelectorAll('#viewtabs button'),function(b){b.classList.toggle('on',b.dataset.v===v);});
+  if(v==='op') setTimeout(function(){map.invalidateSize();},60); else renderGestao();
+  window.scrollTo(0,0);
+}
+function renderGestao(){
+  var box=document.getElementById('view-gestao'); if(!box) return;
+  if(chG){chG.destroy();chG=null;}
+  if(!(USU&&USU.role&&USU.role!=='operador'&&GESTAO)){box.innerHTML='';return;}
+  var iv=intervalo(), ev=GESTAO.ev||[], ini=GESTAO.ini;
+  var evp=ev.filter(function(e){var d=dia(e[0]);return d>=iv[0]&&d<=iv[1];});
+  var nEnv=0,alc=0,nNotas=0;
+  evp.forEach(function(e){if(e[2]==='p'){nEnv++;alc+=e[3];}else{nNotas+=e[3];}});
+  var base=VIS.filter(function(r){return ini&&r.c>=ini;});
+  var eng=base.filter(function(r){return r.eg;}), non=base.filter(function(r){return !r.eg;});
+  var ce=conta(eng), cn=conta(non);
+  var tt=[]; eng.forEach(function(r){var te=teEng(r); if(r.cat==='ok'&&r.fim&&te!=null&&r.fim>=te) tt.push(Math.round((r.fim-te)/60000));});
+  var tEng=mediana(ce.t), tNon=mediana(cn.t);
+  var txE=ce.fech?pct(ce.ok,ce.fech):null, txN=cn.fech?pct(cn.ok,cn.fech):null;
+  function k(lb,vl,dl,cor){return '<div class="kpi"><div class="lb">'+(cor?'<i style="background:'+cor+'"></i>':'')+lb+'</div><div class="vl">'+vl+'</div><div class="dl">'+dl+'</div></div>';}
+  var kp=k('Envios de push',nEnv,'por OS, no período','#2E6BD9')+
+    k('Wilys alcançados',alc,nEnv?'média de '+Math.round(alc/nEnv)+' por envio (cada OS conta os wilys no raio dela)':'sem envios no período','#EE9838')+
+    k('Notas nos chats',nNotas,'conversas de wilys na fila que receberam nota','#CD3844')+
+    k('OS engajadas',eng.length+'<small>de '+base.length+'</small>',base.length?pct(eng.length,base.length)+'% das OS do período com registro':'sem OS com registro no período')+
+    k('Tempo até concluir',tt.length?dur(mediana(tt)):'—',tt.length?'mediana, após o 1º engajamento ('+tt.length+' OS concluídas)':'ainda sem OS concluídas com engajamento')+
+    k('Conclusão: com × sem',(txE==null?'—':txE+'%')+'<small>× '+(txN==null?'—':txN+'%')+'</small>','OS fechadas com engajamento × sem engajamento');
+  // por origem
+  var og={}; evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}}; if(e[2]==='p'){o.env++;o.alc+=e[3];}else{o.nt+=e[3];} if(e[4]) o.os[e[4]]=1;});
+  var linhas=Object.keys(ORIGEM).map(function(o){var x=og[o]||{env:0,alc:0,nt:0,os:{}};return '<tr><td><b>'+ORIGEM[o]+'</b></td><td class="mono">'+x.env+'</td><td class="mono">'+x.alc+'</td><td class="mono">'+x.nt+'</td><td class="mono">'+Object.keys(x.os).length+'</td></tr>';}).join('');
+  // lista de OS engajadas
+  var lst=eng.slice().sort(function(a,b){return b.c-a.c;}).slice(0,40);
+  var NT={M:'Metropolitana',C:'Centro'};
+  var tr=lst.map(function(r){var te=teEng(r),g=r.eg;var apos=(r.cat==='ok'&&r.fim&&te!=null&&r.fim>=te)?dur(Math.round((r.fim-te)/60000)):'—';
+    return '<tr><td class="mono">'+r.os+'</td><td>'+r.b+'</td><td>'+(NT[r.tm]||'—')+'</td><td>'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</td><td class="mono">'+g[0]+'</td><td class="mono">'+g[3]+'</td><td class="mono">'+g[4]+'</td><td>'+NOME[r.cat]+'</td><td>'+apos+'</td></tr>';}).join('');
+  var desde=ini?fmtDH.format(new Date(ini)).replace(',',' às'):'—';
+  box.innerHTML='<div class="gest-head"><div class="eyebrow">GESTÃO · ENGAJAMENTO</div><h2>Quanto engajamos e o que aconteceu depois</h2><p class="hint">Vale o período, o time e a região escolhidos acima. O registro de engajamentos começou em <b>'+desde+'</b>; OS anteriores não têm dados de push e nota. Comparar OS com e sem engajamento mostra relação, não prova que o engajamento causou a conclusão.</p></div>'+
+    '<div class="kpis">'+kp+'</div>'+
+    '<div class="grid-2"><div class="card"><h2>Por origem</h2><p class="hint">Quanto cada automação engajou no período.</p><div class="tbl" style="max-height:none"><table><thead><tr><th>Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>'+
+    '<div class="card"><h2>Por dia</h2><p class="hint">Envios de push e notas registrados por dia.</p><div class="chartbox" style="height:220px"><canvas id="chGest" aria-label="Engajamentos por dia" role="img"></canvas></div></div></div>'+
+    '<div class="card" style="margin-top:14px"><h2>OS engajadas</h2><p class="hint">As 40 mais recentes do período. "Após o 1º engajamento" só aparece nas OS concluídas.</p><div class="tbl"><table><thead><tr><th>OS</th><th>Bairro</th><th>Time</th><th>Chegou</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>Resultado</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td colspan="9" class="empty">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div></div>';
+  // gráfico por dia
+  var dias=[],d=iv[0],g0=0; while(d<=iv[1]&&g0<95){dias.push(d);d=addDias(d,1);g0++;}
+  var pd={},nd={}; evp.forEach(function(e){var dd=dia(e[0]); if(e[2]==='p') pd[dd]=(pd[dd]||0)+1; else nd[dd]=(nd[dd]||0)+e[3];});
+  var cv=document.getElementById('chGest'); if(!cv||typeof Chart==='undefined') return;
+  chG=new Chart(cv,{type:'bar',data:{labels:dias.map(function(x){return x.slice(8)+'/'+x.slice(5,7);}),datasets:[{label:'Envios de push',data:dias.map(function(x){return pd[x]||0;}),backgroundColor:'#2E6BD9',stack:'s'},{label:'Notas nos chats',data:dias.map(function(x){return nd[x]||0;}),backgroundColor:'#CD3844',stack:'s'}]},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}}}});
+}
+Array.prototype.forEach.call(document.querySelectorAll('#viewtabs button'),function(b){b.onclick=function(){setView(b.dataset.v);};});
 function corTaxa(p){ // 0 -> azul, 50 -> amarelo, 100 -> vermelho
   var s=[[91,147,255],[255,206,84],[255,77,94]]; var t=Math.max(0,Math.min(1,p/100));
   var a=t<.5?s[0]:s[1], b=t<.5?s[1]:s[2], u=t<.5?t*2:(t-.5)*2;
