@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Radar Comgás · Time Metropolitana</title>
+<title>Radar Comgás · Metropolitana e Centro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -210,7 +210,7 @@ tr:hover td{background:#FAFAF8}
 <body>
 <div class="login" id="login">
   <form id="loginform" autocomplete="on">
-    <div class="eyebrow">WIL · TIME METROPOLITANA</div>
+    <div class="eyebrow">WIL · METROPOLITANA E CENTRO</div>
     <h2>Radar Comgás</h2>
     <p>Acesso restrito ao time. Entre com o seu e-mail da Wil e a sua senha.</p>
     <label for="email">E-mail</label>
@@ -235,7 +235,7 @@ tr:hover td{background:#FAFAF8}
 <header class="top">
   <div class="top-in">
     <div>
-      <div class="eyebrow">WIL · CUSTOMER SUCCESS · TIME METROPOLITANA</div>
+      <div class="eyebrow">WIL · CUSTOMER SUCCESS · METROPOLITANA E CENTRO</div>
       <h1>Radar Comgás</h1>
       <div class="sub">Onde as OS da Comgás estão sendo concluídas e onde estamos perdendo, por bairro e por zona. Os dados vêm direto do sistema toda vez que a página abre.</div>
     </div>
@@ -255,6 +255,13 @@ tr:hover td{background:#FAFAF8}
       <label class="flabel" for="d1" style="margin-left:6px">de</label><input type="date" id="d1">
       <label class="flabel" for="d2">até</label><input type="date" id="d2">
     </div>
+    <div class="fgroup" id="timechips">
+      <span class="flabel">Time</span>
+      <button class="chip on" data-t="" type="button">Todos</button>
+      <button class="chip" data-t="M" type="button">Metropolitana</button>
+      <button class="chip" data-t="C" type="button">Centro</button>
+      <button class="chip" data-t="A" type="button" title="OS em área de divisa, onde as OS comuns são dos dois times">Divisa (ambos)</button>
+    </div>
     <div class="fgroup">
       <label class="flabel" for="zona">Região</label>
       <select id="zona"></select>
@@ -269,6 +276,13 @@ tr:hover td{background:#FAFAF8}
   <section class="kpis" id="kpis"></section>
 
   <section class="insights" id="insights"></section>
+
+  <section class="card" id="timecard" style="margin-bottom:16px;padding:16px">
+    <div class="eyebrow">POR TIME</div>
+    <h2 style="margin:2px 0 4px">Metropolitana × Centro</h2>
+    <p class="hint" style="margin:0 0 10px">O time de cada OS é estimado pelas OS comuns dos últimos 90 dias na vizinhança. &quot;Divisa&quot; é a área em que os dois times atuam. Respeita o período e a região escolhidos.</p>
+    <div class="chartbox" style="height:210px"><canvas id="chTime" aria-label="OS por time" role="img"></canvas></div>
+  </section>
 
   <section class="grid-main">
     <div class="card mapcard" id="mapcard">
@@ -398,7 +412,7 @@ var ORDEM_Z = ['SP · Zona Norte','SP · Zona Sul','SP · Zona Leste','SP · Zon
 // ===== Estado =====
 var TODAS = [];   // todas as OS
 var VIS = [];     // OS do período + região (antes do filtro de status)
-var st = {per:'7', d1:null, d2:null, zona:'', show:{ok:true,none:true,quit:true,open:true}, modo:'pontos', rank:'perdas', busca:'', sort:{k:'c',dir:-1}};
+var st = {per:'7', d1:null, d2:null, zona:'', time:'', show:{ok:true,none:true,quit:true,open:true}, modo:'pontos', rank:'perdas', busca:'', sort:{k:'c',dir:-1}};
 
 // datas no fuso de São Paulo
 var fmtDia = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
@@ -431,7 +445,7 @@ function carregar(lembrar, acao){
     if(lembrar!==undefined) gravarChave(CHAVE,lembrar);
     document.getElementById('login').classList.add('hide');
     TODAS = j.rows.map(function(a){
-      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||''};
+      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||'',tm:(a[12]||'O')};
       var g=regiao(r.ci,r.la,r.lo); r.z=g.z; r.sub=g.sub; r.cat=categoria(r); r.dia=dia(r.c); r.h=hora(r.c);
       r.t = r.p? Math.max(0,Math.round((r.p-r.c)/60000)) : null;
       return r;
@@ -467,14 +481,14 @@ function intervalo(){
 function aplicar(){
   var iv=intervalo();
   document.getElementById('d1').value=iv[0]; document.getElementById('d2').value=iv[1];
-  VIS = TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona);});
+  VIS = TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona)&&(!st.time||r.tm===st.time);});
   // período anterior de mesmo tamanho
   var dias=Math.round((new Date(iv[1])-new Date(iv[0]))/864e5)+1;
   var a0=addDias(iv[0],-dias), a1=addDias(iv[0],-1);
-  var ANT = TODAS.filter(function(r){return r.dia>=a0&&r.dia<=a1&&(!st.zona||r.z===st.zona);});
+  var ANT = TODAS.filter(function(r){return r.dia>=a0&&r.dia<=a1&&(!st.zona||r.z===st.zona)&&(!st.time||r.tm===st.time);});
   kpis(VIS, ANT, dias);
   insights(VIS);
-  prepararDias(); mapa(); ranking(); grafDia(iv); zonas(); grafHora(); grafTempo(); tabela();
+  prepararDias(); mapa(); ranking(); grafDia(iv); grafTime(); zonas(); grafHora(); grafTempo(); tabela();
 }
 function shown(r){return st.show[r.cat];}
 
@@ -652,6 +666,21 @@ function ranking(){
 // ===== Gráficos =====
 Chart.defaults.font.family='Montserrat'; Chart.defaults.color='#5E6275';
 var chDia=null, chHora=null, chTempo=null;
+var chTime=null;
+function grafTime(){
+  var iv=intervalo();
+  var base=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona);});
+  var tms=[['M','Metropolitana'],['C','Centro'],['A','Divisa (ambos)']];
+  var rot=[], ser={ok:[],none:[],quit:[],open:[]};
+  tms.forEach(function(t){var c=conta(base.filter(function(r){return r.tm===t[0];}));rot.push(t[1]+' · '+c.n+' OS · '+(c.fech?pct(c.perd,c.fech):0)+'% perdidas');ser.ok.push(c.ok);ser.none.push(c.none);ser.quit.push(c.quit);ser.open.push(c.open);});
+  var data={labels:rot,datasets:[
+    {label:NOME.ok,data:ser.ok,backgroundColor:COR.ok,stack:'s'},
+    {label:NOME.none,data:ser.none,backgroundColor:COR.none,stack:'s'},
+    {label:NOME.quit,data:ser.quit,backgroundColor:COR.quit,stack:'s'},
+    {label:NOME.open,data:ser.open,backgroundColor:COR.open,stack:'s'}]};
+  var opt={indexAxis:'y',maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{x:{stacked:true,beginAtZero:true,title:{display:true,text:'OS'}},y:{stacked:true,grid:{display:false}}}};
+  if(chTime){chTime.data=data;chTime.update();}else chTime=new Chart(document.getElementById('chTime'),{type:'bar',data:data,options:opt});
+}
 function grafDia(iv){
   var dias=[]; for(var d=iv[0]; d<=iv[1]; d=addDias(d,1)){dias.push(d); if(dias.length>120)break;}
   var g=agrupar(VIS,function(r){return r.dia;});
@@ -689,7 +718,7 @@ function grafTempo(){
 // ===== Zonas =====
 function zonas(){
   var iv=intervalo();
-  var base=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1];});
+  var base=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.time||r.tm===st.time);});
   var g=agrupar(base,function(r){return r.z;});
   var lst=ORDEM_Z.filter(function(z){return g[z];}).concat(Object.keys(g).filter(function(z){return ORDEM_Z.indexOf(z)<0;}));
   var el=document.getElementById('zonas');
@@ -718,6 +747,7 @@ Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),functi
   Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),function(x){x.classList.remove('on');});b.classList.add('on');st.per=b.dataset.p;aplicar();};});
 ['d1','d2'].forEach(function(id){document.getElementById(id).onchange=function(){st.per='custom';st.d1=document.getElementById('d1').value;st.d2=document.getElementById('d2').value;Array.prototype.forEach.call(document.querySelectorAll('#periodos .chip'),function(x){x.classList.remove('on');});aplicar();};});
 document.getElementById('zona').onchange=function(e){st.zona=e.target.value;primeiroAjuste=true;aplicar();};
+Array.prototype.forEach.call(document.querySelectorAll('#timechips .chip'),function(b){b.onclick=function(){st.time=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll('#timechips .chip'),function(x){x.classList.toggle('on',x===b);});primeiroAjuste=true;aplicar();};});
 var stc=document.getElementById('stchips');
 ['ok','none','quit','open'].forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip st';b.innerHTML='<i style="background:'+COR[k]+'"></i>'+NOME[k];b.onclick=function(){st.show[k]=!st.show[k];b.classList.toggle('off',!st.show[k]);mapa();tabela();};stc.appendChild(b);});
 function setModo(m){st.modo=m;Array.prototype.forEach.call(document.querySelectorAll('#modo button'),function(x){x.classList.toggle('on',x.dataset.m===m);});mapa();}
