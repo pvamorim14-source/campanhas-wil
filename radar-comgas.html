@@ -260,7 +260,6 @@ tr:hover td{background:#FAFAF8}
       <button class="chip on" data-t="" type="button">Todos</button>
       <button class="chip" data-t="M" type="button">Metropolitana</button>
       <button class="chip" data-t="C" type="button">Centro</button>
-      <button class="chip" data-t="A" type="button" title="OS em área de divisa, onde as OS comuns são dos dois times">Divisa (ambos)</button>
     </div>
     <div class="fgroup">
       <label class="flabel" for="zona">Região</label>
@@ -280,7 +279,7 @@ tr:hover td{background:#FAFAF8}
   <section class="card" id="timecard" style="margin-bottom:16px;padding:16px">
     <div class="eyebrow">POR TIME</div>
     <h2 style="margin:2px 0 4px">Metropolitana × Centro</h2>
-    <p class="hint" style="margin:0 0 10px">O time de cada OS é estimado pelas OS comuns dos últimos 90 dias na vizinhança. &quot;Divisa&quot; é a área em que os dois times atuam. Respeita o período e a região escolhidos.</p>
+    <p class="hint" style="margin:0 0 10px">O time de cada OS é estimado pelas OS comuns dos últimos 90 dias na vizinhança. Na região de divisa, a área do Jabaquara e Vila Guarani conta como Centro; o restante conta como Metropolitana. Respeita o período e a região escolhidos.</p>
     <div class="chartbox" style="height:210px"><canvas id="chTime" aria-label="OS por time" role="img"></canvas></div>
   </section>
 
@@ -670,7 +669,7 @@ var chTime=null;
 function grafTime(){
   var iv=intervalo();
   var base=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona);});
-  var tms=[['M','Metropolitana'],['C','Centro'],['A','Divisa (ambos)']];
+  var tms=[['M','Metropolitana'],['C','Centro']];
   var rot=[], ser={ok:[],none:[],quit:[],open:[]};
   tms.forEach(function(t){var c=conta(base.filter(function(r){return r.tm===t[0];}));rot.push(t[1]+' · '+c.n+' OS · '+(c.fech?pct(c.perd,c.fech):0)+'% perdidas');ser.ok.push(c.ok);ser.none.push(c.none);ser.quit.push(c.quit);ser.open.push(c.open);});
   var data={labels:rot,datasets:[
