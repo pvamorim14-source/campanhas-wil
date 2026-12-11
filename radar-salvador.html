@@ -127,6 +127,34 @@ h2 small{font-family:Montserrat,system-ui,sans-serif}
 .seg button.on{background:var(--navy);color:#fff}
 .per .go{border-radius:999px;padding:9px 16px}
 @media(max-width:560px){.tt h1{font-size:23px}.logos .wil{height:34px}.plate img{height:42px}}
+/* modo escuro */
+html[data-theme=dark]{--bg:#060C2B;--card:#0D1747;--tx:#E8ECFA;--mut:#A4AECF;--lin:#223070;--navy:#4C74E0;--navy2:#2A4BB0;background:#060C2B;color-scheme:dark}
+html[data-theme=dark] h2{color:var(--tx)}
+html[data-theme=dark] .kcard.hl{background:#1B2C7A;border-color:#1B2C7A}
+html[data-theme=dark] .wrap{background:var(--card)}
+html[data-theme=dark] .rk th,html[data-theme=dark] .rk tfoot td,html[data-theme=dark] .bt th{background:#12205C}
+html[data-theme=dark] .rk td,html[data-theme=dark] .bt td{border-bottom-color:#1A2766}
+html[data-theme=dark] .rk tr:hover td{background:#12205C}
+html[data-theme=dark] .pos{background:#1A2766;color:var(--mut)}
+html[data-theme=dark] .p-a{background:#12432F;color:#7FE0B0}
+html[data-theme=dark] .p-m{background:#4A3515;color:#F2C07A}
+html[data-theme=dark] .p-p{background:#1A2766;color:var(--mut)}
+html[data-theme=dark] .seg{background:#12205C}
+html[data-theme=dark] .seg button{color:var(--mut)}
+html[data-theme=dark] .seg button.on{background:var(--navy);color:#fff}
+html[data-theme=dark] .tools input,html[data-theme=dark] .per input[type=date],html[data-theme=dark] .dgh select{background:#12205C;color:var(--tx);border-color:var(--lin)}
+html[data-theme=dark] .osrow .bg,html[data-theme=dark] .dgr .bg{background:#1A2766}
+html[data-theme=dark] #mpIns{background:#12205C;color:var(--tx)}
+html[data-theme=dark] #mpMap{background:#12205C}
+html[data-theme=dark] .err{background:#3A1520;border-color:#6B2433;color:#F5B8C0}
+html[data-theme=dark] .dgr.cr .nm,html[data-theme=dark] .bt .hot{color:#FF7C89}
+html[data-theme=dark] svg.ch line{stroke:#223070}
+html[data-theme=dark] svg.ch text{fill:#A4AECF}
+html[data-theme=dark] svg.ch rect.bar[fill="#03103E"]{fill:#6C8CF0}
+html[data-theme=dark] i[style*="#03103E"]{background:#6C8CF0!important}
+html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+html[data-theme=dark] .leaflet-popup-content-wrapper,html[data-theme=dark] .leaflet-popup-tip{background:#fff;color:#1A1A2B}
+html[data-theme=dark] .leaflet-popup-content .pm{color:#5E6275;border-top-color:#E3E0D9}
 /* periodo e diagnosticos */
 .per{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .per .kl{margin-right:2px}
@@ -192,6 +220,7 @@ h2 small{font-family:Montserrat,system-ui,sans-serif}
       </div>
       <div class="hbtn">
         <span class="upd" id="upd"></span>
+        <button id="btema" type="button">Modo escuro</button>
         <button id="bref" type="button">Atualizar</button>
         <button id="bout" type="button">Sair</button>
       </div>
@@ -331,6 +360,9 @@ $('lf').addEventListener('submit',async function(ev){
 });
 function sair(){sess=null;sset('rc_'+SLUG,null);clearInterval(tmr);$('app').style.display='none';$('login').style.display='grid';$('pw').value=''}
 $('bout').onclick=sair;
+function tema(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('rc_tema',t)}catch(e){}$('btema').textContent=t==='dark'?'Modo claro':'Modo escuro'}
+(function(){var t=null;try{t=localStorage.getItem('rc_tema')}catch(e){}tema(t==='dark'?'dark':'light')})();
+$('btema').onclick=function(){tema(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')};
 $('bref').onclick=async function(){
   this.disabled=true;this.textContent='Atualizando...';
   try{var j=await entrar(sess.e,sess.t,false);abrir(j)}catch(x){$('msg').innerHTML='<div class="err">Não consegui atualizar agora. Tente de novo.</div>'}
