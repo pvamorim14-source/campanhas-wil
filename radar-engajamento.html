@@ -231,6 +231,27 @@ html[data-theme=dark] .opi{background:#12205C}
 html[data-theme=dark] .opk .card .bar{background:#1A2766}
 
 .como{font-size:12.5px;color:var(--mut);max-width:84ch;line-height:1.55;margin:2px 0 8px}.como b{color:var(--tx)}.gs-med{color:#B26A00;font-weight:600}
+.kpi .vl,.kpis .kpi .vl{line-height:1.2;overflow-wrap:anywhere}.kpi .dl,.kpi .lb{line-height:1.4}.kpi{min-width:0}.kpi .vl small{white-space:normal}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border:1px solid var(--lin);background:var(--card);color:var(--mut);padding:9px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+[hidden]{display:none!important}
+.opk{margin-top:12px}
+.kv{overflow-wrap:anywhere;line-height:1.15}
+.ks{line-height:1.45}
+.fnl{display:grid;gap:14px}
+.fn{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr minmax(150px,1fr);gap:6px 14px;align-items:center}
+.fl b{display:block;font-size:13px}.fl small,.fv small{display:block;font-size:11.5px;color:var(--mut);line-height:1.35}
+.fb{height:12px;border-radius:99px;background:#E8ECF6;overflow:hidden}.fb span{display:block;height:100%;background:var(--acc);border-radius:99px}
+.fv{text-align:right}.fv b{font-family:'Space Mono',monospace;font-size:14px}
+html[data-theme=dark] .fb{background:#1A2766}
+html[data-theme=dark] .tabs button{background:#12205C}
+html[data-theme=dark] .tabs button.on{background:var(--navy)}
+@media(max-width:700px){.fn{grid-template-columns:1fr auto}.fn .fb{grid-column:1/-1;order:3}.fv{text-align:right}.fv small{max-width:190px;margin-left:auto}}
+.wrap table.opt{min-width:520px}
+.wrap table.opt th,.wrap table.opt td{white-space:normal;vertical-align:top}
+.wrap table.opt td.m,.wrap table.opt th:not(.t){white-space:nowrap}
 </style>
 </head>
 <body>
@@ -270,10 +291,21 @@ html[data-theme=dark] .opk .card .bar{background:#1A2766}
 
   <main>
     <div id="msg"></div>
-    <div class="card opf"><span class="kl">Período</span>
-      <div class="seg" id="per"><button type="button" data-d="1">Hoje</button><button type="button" data-d="7">7 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="100">100 dias</button></div>
-    </div>
-    <div id="body"></div>
+    <nav class="tabs" id="tabs" aria-label="Seções"><button type="button" class="on" data-v="env">Envios</button><button type="button" data-v="jor">Jornada dos novos wilys</button></nav>
+    <section id="vEnv">
+      <div class="card opf"><span class="kl">Período</span>
+        <div class="seg" id="per"><button type="button" data-d="1">Hoje</button><button type="button" data-d="7">7 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="100">100 dias</button></div>
+      </div>
+      <div id="body"></div>
+    </section>
+    <section id="vJor" hidden>
+      <div class="card opf"><span class="kl">Cadastrados nos últimos</span>
+        <div class="seg" id="jper"><button type="button" data-d="7">7 dias</button><button type="button" data-d="14">14 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="60">60 dias</button></div>
+        <span class="kl" style="margin-left:8px">Cidade</span>
+        <select id="jcid"><option value="-1">Todas</option><option value="1">Salvador</option><option value="2">Joinville</option><option value="3">Grande São Paulo</option><option value="4">Niterói e Rio</option><option value="5">Outras cidades</option><option value="0">Sem localização no app</option></select>
+      </div>
+      <div id="jbody"></div>
+    </section>
   </main>
 </div>
 <div id="tip"></div>
@@ -283,7 +315,7 @@ html[data-theme=dark] .opk .card .bar{background:#1A2766}
 (function(){
 var API='https://automacoes.anxparticipacoes.com.br/webhook/radar-engajamento', SLUG='engajamento';
 var $=function(i){return document.getElementById(i)};
-var D=null,sess=null,tmr=null,DIAS=30,CH=null;
+var D=null,sess=null,tmr=null,DIAS=30,CH=null,JD=null,JDIAS=30,JCID=-1,JCH=null,VIEW='env',JAPI='https://automacoes.anxparticipacoes.com.br/webhook/radar-jornada';
 function N(n){return Number(n||0).toLocaleString('pt-BR')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
@@ -373,14 +405,81 @@ function render(){
   $('body').innerHTML=kp
    +'<div class="card" style="margin-top:12px"><div class="kl">Envios por dia e por tipo</div><div style="height:260px;margin-top:8px"><canvas id="ch"></canvas></div></div>'
    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:12px">'
-   +'<div><h2>Por tipo de ação</h2><div class="wrap"><table>'+tt+'</table></div></div>'
-   +'<div><h2>Por cliente</h2><div class="wrap"><table>'+tc+'</table></div></div></div>'
-   +'<h2 style="margin-top:14px">Últimos envios <small>agrupados por hora, tipo e destino</small></h2><div class="wrap"><table>'+tr+'</table></div>'
+   +'<div style="min-width:0"><h2>Por tipo de ação</h2><p class="como">Como ler: cada linha é um jeito de falar com os wilys. <b>Envios</b> = quantas vezes aconteceu; <b>Wilys alcançados</b> = quantos receberam, somando os envios; <b>Notas / respostas</b> = conversas com nota ou resposta automática.</p><div class="wrap"><table class="opt">'+tt+'</table></div></div>'
+   +'<div style="min-width:0"><h2>Por cliente</h2><p class="como">Como ler: o mesmo total, agora separado por cliente ou destino. "Sem cliente definido" são envios antigos, de antes do registro guardar o cliente.</p><div class="wrap"><table class="opt">'+tc+'</table></div></div></div>'
+   +'<h2 style="margin-top:14px">Últimos envios <small>agrupados por hora, tipo e destino</small></h2><p class="como">Como ler: cada linha junta os registros da mesma hora, do mesmo tipo e para o mesmo destino. <b>Registros</b> = quantos envios entraram na linha; <b>Alcançou</b> = wilys que receberam ou notas escritas.</p><div class="wrap"><table class="opt">'+tr+'</table></div>'
    +'<p class="foot" style="margin-top:12px;font-size:12px;color:var(--mut);max-width:80ch;line-height:1.55">Cada linha é um envio registrado pelos fluxos do n8n. Sem dados pessoais de wilys. Registros de Joinville e Salvador por tag começaram em 21/12/2026; o modo automático e o Fora de área começaram a registrar em 21/12/2026 (fim do dia). Antes disso não há registro. O efeito nas vistorias de cada envio fica nas abas Gestão de cada cliente.</p>';
   if(window.Chart){
     var dk=Object.keys(dias).sort(),os=Object.keys(TIPO).filter(function(o){return dk.some(function(d){return dias[d][o]})});
-    CH=new Chart($('ch'),{type:'bar',data:{labels:dk.map(function(d){return d.slice(8,10)+'/'+d.slice(5,7)}),datasets:os.map(function(o){return {label:TIPO[o],data:dk.map(function(d){return dias[d][o]||0}),backgroundColor:COR[o]||'#888',borderRadius:3}})},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
+    CH=new Chart($('ch'),{type:'bar',data:{labels:dk.map(function(d){return d.slice(8,10)+'/'+d.slice(5,7)}),datasets:os.map(function(o){return {label:TIPO[o],data:dk.map(function(d){return dias[d][o]||0}),backgroundColor:COR[o]||'#888',borderRadius:3}})},options:{animation:false,responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}});
   }
+}
+
+$('tabs').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;VIEW=b.dataset.v;
+  Array.prototype.forEach.call($('tabs').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+  $('vEnv').hidden=VIEW!=='env';$('vJor').hidden=VIEW!=='jor';if(VIEW==='jor')jornada()};
+$('jper').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;JDIAS=Number(b.dataset.d);
+  Array.prototype.forEach.call($('jper').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});rJor()};
+$('jcid').onchange=function(){JCID=Number(this.value);rJor()};
+async function jornada(force){
+  if(JD&&!force){rJor();return}
+  $('jbody').innerHTML='<div class="card"><div class="ks">Carregando a jornada dos novos wilys… (leva alguns segundos)</div></div>';
+  try{var r=await fetch(JAPI+'?e='+encodeURIComponent(sess.e)+'&t='+sess.t+'&a=dados&d=60',{cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw new Error('http');var j=await r.json();if(j.erro||j.erro_dados)throw new Error(j.erro||j.erro_dados);JD=j;rJor()}
+  catch(x){$('jbody').innerHTML='<div class="err">Não consegui carregar a jornada agora. Tente de novo em instantes.</div>'}
+}
+var CIDN={0:'Sem localização no app',1:'Salvador',2:'Joinville',3:'Grande São Paulo',4:'Niterói e Rio',5:'Outras cidades'};
+function med(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function dur(ms){if(ms==null)return '—';var h=ms/36e5;if(h<1)return Math.max(1,Math.round(ms/6e4))+' min';if(h<48)return (h<10?h.toFixed(1).replace('.',','):Math.round(h))+' h';return Math.round(h/24)+' dias'}
+function pc(a,b){return b?Math.round(a*1000/b)/10:0}
+function pcs(a,b){return b?String(pc(a,b)).replace('.',',')+'%':'—'}
+function rJor(){
+  if(!JD)return;
+  if(JCH){JCH.destroy();JCH=null}
+  var agora=JD.gerado_em,lim=agora-JDIAS*864e5;
+  var R=(JD.rows||[]).filter(function(r){return r[0]>=lim&&(JCID<0||r[1]===JCID)});
+  var tot=R.length;
+  if(!tot){$('jbody').innerHTML='<div class="card"><div class="kl">Sem cadastros nesse recorte</div></div>';return}
+  var v=[0,0,0,0],onb=0,ped=0,conc=0,tpo=[],tpc=[],tpv=[],onbConc=0,semOnbConc=0,semOnb=0,parouOnb=0,pedSemConc=0;
+  var velhoMs=3*864e5;
+  R.forEach(function(r){var m=r[2];for(var i=0;i<4;i++)if(m&(1<<i))v[i]++;
+    var full=(m&15)===15;if(full)onb++;
+    if(r[3])ped++;if(r[4])conc++;
+    if(r[4])tpc.push(r[4]-r[0]);
+    if(full&&r[4])onbConc++;if(!full&&r[4])semOnbConc++;
+    if(!full)semOnb++;
+    if(m&&!full&&agora-r[0]>velhoMs)parouOnb++;
+    if(r[3]&&!r[4])pedSemConc++;
+  });
+  var nuncaPediu=R.filter(function(r){return (r[2]&15)===15&&!r[3]&&agora-r[0]>velhoMs}).length;
+  function k(l,vv,s){return '<div class="card"><div class="kl">'+l+'</div><div class="kv">'+vv+'</div><div class="ks">'+s+'</div></div>'}
+  var kp='<div class="grid opk">'
+    +k('Cadastros novos',N(tot),'wilys que criaram conta no período'+(JCID>=0?' ('+CIDN[JCID]+')':''))
+    +k('Fizeram o onboarding completo',pcs(onb,tot),N(onb)+' de '+N(tot)+' assistiram aos 3 vídeos e fizeram o quiz')
+    +k('Fizeram a 1ª vistoria',pcs(conc,tot),N(conc)+' de '+N(tot)+' já concluíram uma vistoria (as contas mais recentes ainda estão a caminho)')
+    +k('Tempo até a 1ª vistoria',dur(med(tpc)),'mediana, contando só quem já concluiu (metade levou menos que isso)')
+    +k('Onboarding feito, nunca pediu vistoria',N(nuncaPediu),'cadastrados há mais de 3 dias que terminaram o treinamento e não pediram nenhuma OS: público para campanha de 1ª vistoria')+'</div>';
+  // funil
+  var steps=[['Cadastro criado',tot,'criou a conta no app'],['Vídeo 1 · Conheça a plataforma',v[0],'assistiu ao primeiro vídeo'],['Vídeo 2 · Como realizar uma vistoria',v[1],'assistiu ao segundo vídeo'],['Vídeo 3 · Pagamentos e suporte',v[2],'assistiu ao terceiro vídeo'],['Quiz · Teste seus conhecimentos',v[3],'respondeu ao quiz final'],['Pediu uma vistoria',ped,'aceitou ou criou pelo menos um pedido'],['Concluiu a 1ª vistoria',conc,'tem uma vistoria concluída e fora de análise']];
+  var fh=steps.map(function(s,i){var prev=i?steps[i-1][1]:s[1];var w=Math.max(s[1]*100/tot,s[1]?1.5:0);
+    var perdeu=i&&i!==5?(prev?pcs(prev-s[1],prev):'—'):'';
+    return '<div class="fn"><div class="fl"><b>'+esc(s[0])+'</b><small>'+esc(s[2])+'</small></div><div class="fb"><span style="width:'+w.toFixed(1)+'%"></span></div><div class="fv"><b>'+N(s[1])+'</b><small>'+pcs(s[1],tot)+' do total'+(i&&i!==5&&prev>=s[1]?' · perdeu '+perdeu+' da etapa anterior':'')+'</small></div></div>'}).join('');
+  var funil='<h2>Funil: onde o wily novo para <small>do cadastro à 1ª vistoria</small></h2><p class="como">Como ler: cada barra mostra quantos dos cadastros chegaram até aquela etapa, em relação ao total. Os vídeos e o quiz são contados cada um por si (alguns wilys pulam etapas). \"Pediu uma vistoria\" e \"Concluiu\" vêm do histórico de pedidos, não do onboarding.</p><div class="card fnl">'+fh+'</div>';
+  // onboarding faz diferença?
+  var comO=onb,semO=tot-onb;
+  var cmp='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px"><div class="card"><div class="kl">Fez onboarding completo</div><div class="kv sm">'+pcs(onbConc,comO)+'</div><div class="ks">'+N(onbConc)+' de '+N(comO)+' fizeram a 1ª vistoria</div></div><div class="card"><div class="kl">Não completou o onboarding</div><div class="kv sm">'+pcs(semOnbConc,semO)+'</div><div class="ks">'+N(semOnbConc)+' de '+N(semO)+' fizeram a 1ª vistoria'+(parouOnb?' · '+N(parouOnb)+' começaram os vídeos e pararam (há mais de 3 dias)':'')+'</div></div></div><p class="como" style="margin-top:8px">Como ler: compara quem terminou o treinamento com quem não terminou. Mostra relação, não prova que o treinamento causou a vistoria: quem se cadastra com intenção de trabalhar tende a fazer as duas coisas.</p>';
+  // por dia de cadastro
+  var dd={};R.forEach(function(r){var d=dia(r[0]);var o=dd[d]=dd[d]||{c:0,o:0,v:0};o.c++;if((r[2]&15)===15)o.o++;if(r[4])o.v++});
+  var dk=Object.keys(dd).sort();
+  // por cidade
+  var gc={};(JD.rows||[]).filter(function(r){return r[0]>=lim}).forEach(function(r){var o=gc[r[1]]=gc[r[1]]||{c:0,o:0,p:0,v:0,t:[]};o.c++;if((r[2]&15)===15)o.o++;if(r[3])o.p++;if(r[4]){o.v++;o.t.push(r[4]-r[0])}});
+  var ck=Object.keys(gc).sort(function(a,b){return gc[b].c-gc[a].c});
+  var tc='<tr><th class="t">Cidade (última localização do app)</th><th>Cadastros</th><th>Onboarding completo</th><th>Pediram vistoria</th><th>1ª vistoria feita</th><th>Tempo até a 1ª</th></tr>'+ck.map(function(c){var x=gc[c];return '<tr><td class="t"><b>'+esc(CIDN[c])+'</b></td><td class="m">'+N(x.c)+'</td><td class="m">'+pcs(x.o,x.c)+'</td><td class="m">'+pcs(x.p,x.c)+'</td><td class="m">'+pcs(x.v,x.c)+'</td><td class="m">'+dur(med(x.t))+'</td></tr>'}).join('');
+  $('jbody').innerHTML=kp+funil+cmp
+   +'<div class="card" style="margin-top:12px"><div class="kl">Cadastros por dia e o que fizeram depois</div><p class="como">Como ler: cada dia mostra quantos criaram conta, quantos terminaram o onboarding e quantos já fizeram a 1ª vistoria. Os dias mais recentes ainda vão crescer, porque os wilys ainda estão no caminho.</p><div style="height:250px"><canvas id="jch"></canvas></div></div>'
+   +'<h2 style="margin-top:14px">Por cidade <small>todas as cidades, no período escolhido</small></h2><p class="como">Como ler: a cidade vem da última localização enviada pelo app (aproximada por região). Quem nunca deixou o app localizar fica em \"Sem localização\". Os percentuais são sobre os cadastros da linha.</p><div class="wrap"><table class="opt">'+tc+'</table></div>'
+   +'<p class="foot" style="margin-top:12px;font-size:12px;color:var(--mut);max-width:80ch;line-height:1.55">Dados do banco do app e do Grafana, ligados pelo momento do cadastro ('+N(JD.rows.length)+' de '+N(JD.total_app)+' contas dos últimos 60 dias casaram; o restante fica de fora por não ter par único). Sem dados pessoais: só contagens. Contas de teste e da equipe ficam de fora.</p>';
+  if(window.Chart){JCH=new Chart($('jch'),{type:'bar',data:{labels:dk.map(function(d){return d.slice(8,10)+'/'+d.slice(5,7)}),datasets:[{label:'Cadastros',data:dk.map(function(d){return dd[d].c}),backgroundColor:'#9AA6C8',borderRadius:3},{label:'Onboarding completo',data:dk.map(function(d){return dd[d].o}),backgroundColor:'#1E7FC4',borderRadius:3},{label:'1ª vistoria feita',data:dk.map(function(d){return dd[d].v}),backgroundColor:'#1E9E6A',borderRadius:3}]},options:{animation:false,responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0}}},plugins:{legend:{position:'bottom',labels:{boxWidth:10}}}}})}
 }
 var s0=sget('rc_'+SLUG);if(s0){try{sess=JSON.parse(s0);entrar(sess.e,sess.t,false).then(abrir).catch(function(){sair()})}catch(e){sair()}}
 })();

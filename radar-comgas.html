@@ -242,6 +242,7 @@ tr:hover td{background:#FAFAF8}
 .gest-head{margin:18px 0 6px}
 .gest-head h2{font-family:'Space Mono',monospace;font-size:22px;letter-spacing:-.02em;color:var(--navy);margin:4px 0 6px}
 .pp-eng{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22);font-size:12.5px;line-height:1.5}
+.kpi .vl,.kpis .kpi .vl{line-height:1.2;overflow-wrap:anywhere}.kpi .dl,.kpi .lb{line-height:1.4}.kpi{min-width:0}.kpi .vl small{white-space:normal}
 </style>
 </head>
 <body>
@@ -605,6 +606,7 @@ function popupOS(r){
 
 // ===== Engajamento (ficha da OS) e aba Gestão =====
 var ORIGEM={comgas:'Comgás automático',form:'Formulário de push',filas:'Monitor de filas'};
+var ORIGEMD={comgas:'push e nota automáticos para wilys perto de cada OS',form:'pedido feito pelo time no formulário',filas:'aviso automático quando a fila está parada'};
 var chG=null;
 function blocoEng(r){
   var g=r.eg, h='<div class="pp-eng"><b>Engajamento</b>';
@@ -641,15 +643,15 @@ function renderGestao(){
   var tEng=mediana(ce.t), tNon=mediana(cn.t);
   var txE=ce.fech?pct(ce.ok,ce.fech):null, txN=cn.fech?pct(cn.ok,cn.fech):null;
   function k(lb,vl,dl,cor){return '<div class="kpi"><div class="lb">'+(cor?'<i style="background:'+cor+'"></i>':'')+lb+'</div><div class="vl">'+vl+'</div><div class="dl">'+dl+'</div></div>';}
-  var kp=k('Envios de push',nEnv,'por OS, no período','#2E6BD9')+
-    k('Wilys alcançados',alc,nEnv?'média de '+Math.round(alc/nEnv)+' por envio (cada OS conta os wilys no raio dela)':'sem envios no período','#EE9838')+
-    k('Notas nos chats',nNotas,'conversas de wilys na fila que receberam nota','#CD3844')+
-    k('OS engajadas',eng.length+'<small>de '+base.length+'</small>',base.length?pct(eng.length,base.length)+'% das OS do período com registro':'sem OS com registro no período')+
-    k('Tempo até concluir',tt.length?dur(mediana(tt)):'—',tt.length?'mediana, após o 1º engajamento ('+tt.length+' OS concluídas)':'ainda sem OS concluídas com engajamento')+
-    k('Conclusão: com × sem',(txE==null?'—':txE+'%')+'<small>× '+(txN==null?'—':txN+'%')+'</small>','OS fechadas com engajamento × sem engajamento');
+  var kp=k('Envios de push',nEnv,'quantas vezes enviamos push para uma OS (cada envio conta 1, não importa quantos wilys receberam)','#2E6BD9')+
+    k('Wilys alcançados',alc,nEnv?'quantos wilys receberam os pushes, somando todos os envios; média de '+Math.round(alc/nEnv)+' por envio (cada OS conta os wilys que estavam perto dela)':'sem envios no período','#EE9838')+
+    k('Notas nos chats',nNotas,'conversas de wilys na fila em que escrevemos uma nota para o operador','#CD3844')+
+    k('OS engajadas',eng.length+'<small>de '+base.length+'</small>',base.length?pct(eng.length,base.length)+'% das OS do período já foram alcançadas por algum push ou nota':'sem OS com registro no período')+
+    k('Tempo até concluir',tt.length?dur(mediana(tt)):'—',tt.length?'tempo entre o 1º envio e a conclusão; metade das OS concluiu em menos que isso ('+tt.length+' OS concluídas)':'ainda sem OS concluídas com engajamento')+
+    k('Conclusão: com × sem',(txE==null?'—':txE+'%')+'<small>× '+(txN==null?'—':txN+'%')+'</small>','percentual de OS concluídas entre as já fechadas: à esquerda as que receberam envio, à direita as que não receberam');
   // por origem
   var og={}; evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}}; if(e[2]==='p'){o.env++;o.alc+=e[3];}else{o.nt+=e[3];} if(e[4]) o.os[e[4]]=1;});
-  var linhas=Object.keys(ORIGEM).map(function(o){var x=og[o]||{env:0,alc:0,nt:0,os:{}};return '<tr><td><b>'+ORIGEM[o]+'</b></td><td class="mono">'+x.env+'</td><td class="mono">'+x.alc+'</td><td class="mono">'+x.nt+'</td><td class="mono">'+Object.keys(x.os).length+'</td></tr>';}).join('');
+  var linhas=Object.keys(ORIGEM).map(function(o){var x=og[o]||{env:0,alc:0,nt:0,os:{}};return '<tr><td><b>'+ORIGEM[o]+'</b><br><small>'+(ORIGEMD[o]||'')+'</small></td><td class="mono">'+x.env+'</td><td class="mono">'+x.alc+'</td><td class="mono">'+x.nt+'</td><td class="mono">'+Object.keys(x.os).length+'</td></tr>';}).join('');
   // lista de OS engajadas
   var lst=eng.slice().sort(function(a,b){return b.c-a.c;}).slice(0,40);
   var NT={M:'Metropolitana',C:'Centro'};
@@ -658,9 +660,9 @@ function renderGestao(){
   var desde=ini?fmtDH.format(new Date(ini)).replace(',',' às'):'—';
   box.innerHTML='<div class="gest-head"><div class="eyebrow">GESTÃO · ENGAJAMENTO</div><h2>Quanto engajamos e o que aconteceu depois</h2><p class="hint">Vale o período, o time e a região escolhidos acima. O registro de engajamentos começou em <b>'+desde+'</b>; OS anteriores não têm dados de push e nota. Comparar OS com e sem engajamento mostra relação, não prova que o engajamento causou a conclusão.</p></div>'+
     '<div class="kpis">'+kp+'</div>'+
-    '<div class="grid-2"><div class="card"><h2>Por origem</h2><p class="hint">Quanto cada automação engajou no período.</p><div class="tbl" style="max-height:none"><table><thead><tr><th>Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>'+
-    '<div class="card"><h2>Por dia</h2><p class="hint">Envios de push e notas registrados por dia.</p><div class="chartbox" style="height:220px"><canvas id="chGest" aria-label="Engajamentos por dia" role="img"></canvas></div></div></div>'+
-    '<div class="card" style="margin-top:14px"><h2>OS engajadas</h2><p class="hint">As 40 mais recentes do período. "Após o 1º engajamento" só aparece nas OS concluídas.</p><div class="tbl"><table><thead><tr><th>OS</th><th>Bairro</th><th>Time</th><th>Chegou</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>Resultado</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td colspan="9" class="empty">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div></div>';
+    '<div class="grid-2"><div class="card"><h2>Por origem</h2><p class="hint">Como ler: cada linha é um tipo de envio. <b>Envios</b> = quantas vezes aconteceu; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = conversas com nota; <b>OS</b> = quantas OS diferentes receberam envio.</p><div class="tbl" style="max-height:none"><table><thead><tr><th>Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>'+
+    '<div class="card"><h2>Por dia</h2><p class="hint">Como ler: cada barra é um dia. Azul = pushes enviados; vermelho = notas escritas nos chats.</p><div class="chartbox" style="height:220px"><canvas id="chGest" aria-label="Engajamentos por dia" role="img"></canvas></div></div></div>'+
+    '<div class="card" style="margin-top:14px"><h2>OS engajadas</h2><p class="hint">Como ler: cada linha é uma <b>OS</b> (as 40 mais recentes do período). <b>OS chegou às</b> é a hora em que a OS entrou, não a hora do envio. <b>Envios</b> = pushes enviados para essa OS; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = notas no chat. <b>Após 1º engajamento</b> = quanto tempo a OS levou para ser concluída depois do primeiro envio, e só aparece nas OS já concluídas.</p><div class="tbl"><table><thead><tr><th>OS</th><th>Bairro</th><th>Time</th><th>OS chegou às</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>Resultado</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td colspan="9" class="empty">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div></div>';
   // gráfico por dia
   var dias=[],d=iv[0],g0=0; while(d<=iv[1]&&g0<95){dias.push(d);d=addDias(d,1);g0++;}
   var pd={},nd={}; evp.forEach(function(e){var dd=dia(e[0]); if(e[2]==='p') pd[dd]=(pd[dd]||0)+1; else nd[dd]=(nd[dd]||0)+e[3];});
