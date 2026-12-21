@@ -414,9 +414,9 @@ function render(){
   function k(l,v,s){return '<div class="card"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>'}
   var kp='<div class="grid opk">'
    +k('Envios de push',N(push),'pushes enviados (regional, lista, formulário, automático)')
-   +k('Wilys alcançados',N(alc),'soma dos envios; o mesmo wily pode contar mais de uma vez. O modo automático ainda não informa o tamanho do grupo')
+   +k('Wilys alcançados',N(alc),'soma dos envios; o mesmo wily pode contar mais de uma vez. No modo automático, conta quem tem a tag DA Centro')
    +k('Notas e respostas em chats',N(nota),'notas nas conversas e respostas automáticas de fora de área')
-   +k('Modo automático (DA)',N((tp.da||{env:0}).env),'envios do modo automático no período. O fluxo ainda não informa para quantos wilys cada um foi')
+   +k('Modo automático (DA)',N((tp.da||{env:0}).env),'envios do modo automático no período, para quem tem a tag DA Centro')
    +k('Tentativas sem ninguém por perto',N(vzN),'o fluxo rodou, mas não havia wily para receber. Não entram nos envios nem nos alcançados')
    +k('Média por dia',(nd?(ev.length/nd).toFixed(1).replace('.',','):'0'),'registros por dia com envio ('+nd+(nd===1?' dia':' dias')+')')+'</div>';
   // tabela por tipo
@@ -481,7 +481,7 @@ var AUT=[
   w:'Dias úteis: de hora em hora às 7h, 8h, 9h e 10h, depois às 11h30, 12h30 e assim até 16h30. Aos sábados, de hora em hora das 7h às 15h.',
   r:'Só envia se houver pelo menos 10 vistorias abertas nos polos do Centro. Sem demanda, não envia e avisa no Teams.',
   m:'Fala do modo automático e de abrir o app, nunca de fila.',
-  v:'Aprovação automática.',n:'O radar não sabe quantos wilys estão na tag, por isso os alcançados aparecem como 0. Na prática, o público é toda a lista com a tag DA Centro.'},
+  v:'Aprovação automática.',n:'Os alcançados são os wilys com a tag DA Centro no Intercom, contados a cada envio. Envios de antes de 22/12 aparecem com 0, porque a contagem ainda não existia.'},
  {o:'fora',t:'Fora de área (resposta no chat)',l:'Responde o wily que chama no chat de uma região onde a Wil ainda não atua.',
   q:'Wilys que abrem conversa estando fora das áreas atendidas.',
   w:'Roda a cada minuto, o dia todo.',
@@ -493,7 +493,7 @@ function rAut(){
   var h='<p class="autop">Cada linha do radar vem de uma destas automações. Aqui está o que cada uma faz, para quem e quando. Os números dos envios, na aba Envios, contam só o que foi mesmo disparado.</p><div class="au">';
   AUT.forEach(function(a){h+='<div class="card" style="--c:'+(COR[a.o]||'#888')+'"><h3>'+esc(a.t)+'</h3><p class="lead">'+esc(a.l)+'</p><dl>'
    +'<div><dt>Para quem</dt><dd>'+esc(a.q)+'</dd></div><div><dt>Quando roda</dt><dd>'+esc(a.w)+'</dd></div><div><dt>Regras e limites</dt><dd>'+esc(a.r)+'</dd></div><div><dt>O que o wily recebe</dt><dd>'+esc(a.m)+'</dd></div><div><dt>Aprovação</dt><dd>'+esc(a.v)+'</dd></div></dl>'+(a.n?'<p class="nao">'+esc(a.n)+'</p>':'')+'</div>'});
-  h+='</div><div class="card" style="margin-top:12px;border-left:5px solid #0D1B5E"><h3 style="margin:0 0 4px;font-size:16px">Coordenação entre automações</h3><p class="lead" style="font-size:13.5px;line-height:1.45;margin:0 0 6px">Hoje existe um registro único de pushes por wily, e só a Comgás automático consulta esse registro antes de enviar. Ele impede que o mesmo wily receba dois pushes da Comgás em menos de 20 minutos.</p><p class="nao" style="margin:0">As demais automações enviam para um grupo inteiro (time, tag ou lista), sem saber quem são os wilys. Por isso ainda não conseguem evitar que um mesmo wily receba dois avisos de automações diferentes no mesmo minuto. A coordenação entre todas está em estudo.</p></div>';
+  h+='</div><div class="card" style="margin-top:12px;border-left:5px solid #0D1B5E"><h3 style="margin:0 0 4px;font-size:16px">Coordenação entre automações</h3><p class="lead" style="font-size:13.5px;line-height:1.45;margin:0 0 6px"><b>Semáforo de envios.</b> Antes de enviar, o Monitor de filas, o modo automático e o formulário pedem a vez. Só um push por time sai a cada 3 minutos. Quem chega depois espera a vez, por até 3 minutos, e só então envia.</p><p class="lead" style="font-size:13.5px;line-height:1.45;margin:0 0 6px">A Comgás é emergencial: não espera, mas ocupa a vez por 3 minutos, e os outros avisos esperam. Se o semáforo falhar, o push sai mesmo assim, para nunca travar um envio.</p><p class="nao" style="margin:0">Além disso, a Comgás consulta um registro por wily e não manda dois pushes ao mesmo wily em menos de 20 minutos. O Push por campanha ainda não passa pelo semáforo.</p></div>';
   $('vAut').innerHTML=h;
 }
 $('tabs').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;VIEW=b.dataset.v;
