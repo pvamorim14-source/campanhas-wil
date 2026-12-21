@@ -633,7 +633,9 @@ function renderGestao(){
   if(chG){chG.destroy();chG=null;}
   if(!(USU&&USU.role&&USU.role!=='operador'&&GESTAO)){box.innerHTML='';return;}
   var iv=intervalo(), ev=GESTAO.ev||[], ini=GESTAO.ini;
-  var evp=ev.filter(function(e){var d=dia(e[0]);return d>=iv[0]&&d<=iv[1];});
+  var OSM={}; TODAS.forEach(function(r){OSM[String(r.os)]=r;});
+  function evOK(e,usaTime){var r=OSM[String(e[4])]; if(!r) return !(st.zona||(usaTime&&st.time)); if(st.zona&&r.z!==st.zona) return false; if(usaTime&&st.time&&r.tm!==st.time) return false; return true;}
+  var evp=ev.filter(function(e){var d=dia(e[0]);return d>=iv[0]&&d<=iv[1]&&evOK(e,true);});
   var nEnv=0,alc=0,nNotas=0;
   evp.forEach(function(e){if(e[2]==='p'){nEnv++;alc+=e[3];}else{nNotas+=e[3];}});
   var base=VIS.filter(function(r){return ini&&r.c>=ini;});
@@ -652,6 +654,15 @@ function renderGestao(){
   // por origem
   var og={}; evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}}; if(e[2]==='p'){o.env++;o.alc+=e[3];}else{o.nt+=e[3];} if(e[4]) o.os[e[4]]=1;});
   var linhas=Object.keys(ORIGEM).map(function(o){var x=og[o]||{env:0,alc:0,nt:0,os:{}};return '<tr><td><b>'+ORIGEM[o]+'</b><br><small>'+(ORIGEMD[o]||'')+'</small></td><td class="mono">'+x.env+'</td><td class="mono">'+x.alc+'</td><td class="mono">'+x.nt+'</td><td class="mono">'+Object.keys(x.os).length+'</td></tr>';}).join('');
+  // por time (independe do botão de time)
+  var TN={M:'Metropolitana',C:'Centro'};
+  var baseT=TODAS.filter(function(r){return ini&&r.c>=ini&&r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.zona||r.z===st.zona);});
+  var linhasT=['M','C'].map(function(t){
+    var envT=0,alcT=0,ntT=0;
+    ev.forEach(function(e){var d=dia(e[0]); if(d<iv[0]||d>iv[1]||!evOK(e,false)) return; var r=OSM[String(e[4])]; if(!r||r.tm!==t) return; if(e[2]==='p'){envT++;alcT+=e[3];}else{ntT+=e[3];}});
+    var bt=baseT.filter(function(r){return r.tm===t;}), et=bt.filter(function(r){return r.eg;}), nt2=bt.filter(function(r){return !r.eg;});
+    var c1=conta(et), c2=conta(nt2), a1=c1.fech?pct(c1.ok,c1.fech)+'%':'—', a2=c2.fech?pct(c2.ok,c2.fech)+'%':'—';
+    return '<tr><td><b>'+TN[t]+'</b></td><td class="mono">'+envT+'</td><td class="mono">'+alcT+'</td><td class="mono">'+ntT+'</td><td class="mono">'+et.length+' <small>de '+bt.length+'</small></td><td class="mono">'+a1+' × '+a2+'</td></tr>';}).join('');
   // lista de OS engajadas
   var lst=eng.slice().sort(function(a,b){return b.c-a.c;}).slice(0,40);
   var NT={M:'Metropolitana',C:'Centro'};
@@ -660,6 +671,7 @@ function renderGestao(){
   var desde=ini?fmtDH.format(new Date(ini)).replace(',',' às'):'—';
   box.innerHTML='<div class="gest-head"><div class="eyebrow">GESTÃO · ENGAJAMENTO</div><h2>Quanto engajamos e o que aconteceu depois</h2><p class="hint">Vale o período, o time e a região escolhidos acima. O registro de engajamentos começou em <b>'+desde+'</b>; OS anteriores não têm dados de push e nota. Comparar OS com e sem engajamento mostra relação, não prova que o engajamento causou a conclusão.</p></div>'+
     '<div class="kpis">'+kp+'</div>'+
+    '<div class="card" style="margin-bottom:14px"><h2>Por time</h2><p class="hint">Como ler: Metropolitana e Centro lado a lado, no período e na região escolhidos (o botão de time lá em cima não muda esta tabela). O time de cada OS é o mesmo estimado no radar. <b>Envios</b> = pushes para OS do time; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = conversas com nota; <b>OS engajadas</b> = OS do time que receberam push ou nota; <b>Conclusão com × sem</b> = % de OS concluídas entre as já fechadas, com e sem envio.</p><div class="tbl" style="max-height:none"><table><thead><tr><th>Time</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS engajadas</th><th>Conclusão com × sem</th></tr></thead><tbody>'+linhasT+'</tbody></table></div></div>'+
     '<div class="grid-2"><div class="card"><h2>Por origem</h2><p class="hint">Como ler: cada linha é um tipo de envio. <b>Envios</b> = quantas vezes aconteceu; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = conversas com nota; <b>OS</b> = quantas OS diferentes receberam envio.</p><div class="tbl" style="max-height:none"><table><thead><tr><th>Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+linhas+'</tbody></table></div></div>'+
     '<div class="card"><h2>Por dia</h2><p class="hint">Como ler: cada barra é um dia. Azul = pushes enviados; vermelho = notas escritas nos chats.</p><div class="chartbox" style="height:220px"><canvas id="chGest" aria-label="Engajamentos por dia" role="img"></canvas></div></div></div>'+
     '<div class="card" style="margin-top:14px"><h2>OS engajadas</h2><p class="hint">Como ler: cada linha é uma <b>OS</b> (as 40 mais recentes do período). <b>OS chegou às</b> é a hora em que a OS entrou, não a hora do envio. <b>Envios</b> = pushes enviados para essa OS; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = notas no chat. <b>Após 1º engajamento</b> = quanto tempo a OS levou para ser concluída depois do primeiro envio, e só aparece nas OS já concluídas.</p><div class="tbl"><table><thead><tr><th>OS</th><th>Bairro</th><th>Time</th><th>OS chegou às</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>Resultado</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td colspan="9" class="empty">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div></div>';
