@@ -402,6 +402,7 @@ function render(){
     t.ult=Math.max(t.ult,e[0]);
     var d=dias[dia(e[0])]=dias[dia(e[0])]||{};d[o]=(d[o]||0)+1;
   });
+  var vzN=(D.vz||[]).filter(function(v){var d=dia(v[0]);return d>=fx[0]&&d<=fx[1]&&(TIME==='todos'||v[2]===TIME)}).length;
   var nd=Object.keys(dias).length;
   function k(l,v,s){return '<div class="card"><div class="kl">'+l+'</div><div class="kv">'+v+'</div><div class="ks">'+s+'</div></div>'}
   var kp='<div class="grid opk">'
@@ -409,6 +410,7 @@ function render(){
    +k('Wilys alcançados',N(alc),'soma dos envios; o mesmo wily pode contar mais de uma vez. O modo automático ainda não informa o tamanho do grupo')
    +k('Notas e respostas em chats',N(nota),'notas nas conversas e respostas automáticas de fora de área')
    +k('Modo automático (DA)',N((tp.da||{env:0}).env),'envios do modo automático no período. O fluxo ainda não informa para quantos wilys cada um foi')
+   +k('Tentativas sem ninguém por perto',N(vzN),'o fluxo rodou, mas não havia wily para receber. Não entram nos envios nem nos alcançados')
    +k('Média por dia',(nd?(ev.length/nd).toFixed(1).replace('.',','):'0'),'registros por dia com envio ('+nd+(nd===1?' dia':' dias')+')')+'</div>';
   // tabela por tipo
   var ord=Object.keys(tp).sort(function(a,b){return (tp[b].env+tp[b].nt)-(tp[a].env+tp[a].nt)});
