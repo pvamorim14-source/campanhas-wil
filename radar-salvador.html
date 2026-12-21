@@ -191,6 +191,38 @@ html[data-theme=dark] .leaflet-popup-content .pm{color:#5E6275;border-top-color:
 .leaflet-popup-content{font-family:Montserrat,system-ui,sans-serif;font-size:12.5px;line-height:1.5;margin:11px 13px}
 .leaflet-popup-content .pm{color:var(--mut);font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--lin)}
 @media(max-width:820px){.mpg{grid-template-columns:1fr}#mpMap{height:360px}}
+/* aba Operação de OS (molde do Radar Comgás) */
+.tabs{display:flex;gap:6px;margin:2px 0 6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--lin);background:var(--card);color:var(--mut);border-radius:999px;padding:9px 18px;font-weight:700;font-size:13px}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.opf{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opf select{padding:8px 10px;border:1.5px solid var(--lin);border-radius:9px;font:inherit;font-size:13px;background:#fff;color:var(--tx)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;flex-basis:100%}
+.chips label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border:1.5px solid var(--lin);border-radius:999px;padding:5px 11px;cursor:pointer;background:var(--card)}
+.chips input{accent-color:var(--navy)}
+.chips i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.opk{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.opk .card .bar{display:flex;height:6px;border-radius:99px;overflow:hidden;margin-top:9px;background:#E8ECF6}
+.opk .card .bar span{display:block;height:100%}
+.opi{font-size:13px;line-height:1.55;background:var(--card);border:1px solid var(--lin);border-left:4px solid var(--laranja);border-radius:12px;padding:11px 14px;margin-top:12px}
+.opi p{margin:3px 0}
+#opMap{position:relative;z-index:0;height:500px;border-radius:12px;border:1px solid var(--lin);background:#E8ECF6;overflow:hidden}
+.opt{min-width:640px}
+.opt th{font-size:11px;color:var(--mut);font-weight:700;text-align:right;padding:9px 10px;background:#F7F9FD;border-bottom:1px solid var(--lin);white-space:nowrap}
+.opt td{padding:8px 10px;border-bottom:1px solid #EDF0F7;text-align:right;font-size:13px;white-space:nowrap}
+.opt th:first-child,.opt td:first-child,.opt.lst th:nth-child(-n+4),.opt.lst td:nth-child(-n+4){text-align:left}
+.opt td.m{font-family:'Space Mono',monospace;font-size:12.5px}
+.opt tr:last-child td{border-bottom:0}
+.opt th.srt{cursor:pointer}
+.opt .hot{color:var(--verm);font-weight:700}
+.opst{display:inline-block;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 9px;color:#fff;white-space:nowrap}
+.opch{position:relative;height:260px}
+.opd{max-height:520px;overflow:auto}
+html[data-theme=dark] .opf select{background:#12205C;color:var(--tx);border-color:var(--lin)}
+html[data-theme=dark] .opt th{background:#12205C}
+html[data-theme=dark] .opt td{border-bottom-color:#1A2766}
+html[data-theme=dark] .opi{background:#12205C}
+html[data-theme=dark] .opk .card .bar{background:#1A2766}
 </style>
 </head>
 <body>
@@ -230,6 +262,8 @@ html[data-theme=dark] .leaflet-popup-content .pm{color:#5E6275;border-top-color:
 
   <main>
     <div id="msg"></div>
+    <div class="tabs" id="tabs"><button type="button" data-t="vg" class="on">Visão geral</button><button type="button" data-t="op">Operação de OS</button></div>
+    <div id="vgView">
 
 
     <div class="card per" id="per">
@@ -310,6 +344,65 @@ html[data-theme=dark] .leaflet-popup-content .pm{color:#5E6275;border-top-color:
       Vistorias = concluídas e fora de análise, nas OS de Salvador. Valor das vistorias = soma do preço de cada vistoria. Bônus = créditos de bônus (e indicação) lançados na carteira do wily; só aparece para quem tem vistoria já ligada à carteira (a carteira começa em ago/2026). Ativo no app = abriu o app e a última localização está em Salvador.
       Mapa: as posições das OS são arredondadas (cerca de 100 m) e o número da OS aparece só para quem tem login. Tempo até concluir = da abertura da OS até o fim da vistoria, nas OS concluídas no período escolhido. Diagnóstico = o que o operador registrou na OS concluída; crítico = vazamento, afundamento/solapamento ou risco de acidente. Nomes aparecem abreviados. Datas e horários em Brasília.
     </div>
+  </div>
+    <div id="opView" style="display:none">
+    <div id="opMsg"></div>
+    <div class="card opf" id="opFil">
+      <span class="kl">Período</span>
+      <div class="seg" id="opQ"><button type="button" data-p="hoje">Hoje</button><button type="button" data-p="7">7 dias</button><button type="button" data-p="30" class="on">30 dias</button><button type="button" data-p="0">Desde o início</button></div>
+      <input type="date" id="opD1" aria-label="Data inicial"><span class="kl">até</span><input type="date" id="opD2" aria-label="Data final">
+      <span class="kl" style="margin-left:6px">Cidade</span>
+      <select id="opCid" aria-label="Filtrar por cidade"><option value="">Todas</option></select>
+      <div class="chips" id="opChips">
+        <label><input type="checkbox" data-c="ok" checked><i style="background:#1E9E6A"></i>Concluída</label>
+        <label><input type="checkbox" data-c="open" checked><i style="background:#DE8B3C"></i>Em aberto</label>
+        <label><input type="checkbox" data-c="canc" checked><i style="background:#8A8FA3"></i>Cancelada</label>
+      </div>
+    </div>
+
+    <div class="grid kp opk" id="opKp" style="margin-top:14px"></div>
+    <div class="opi" id="opIns"></div>
+
+    <h2>Mapa das OS de Salvador <small id="opMapSub">cada ponto é uma OS recebida no período</small></h2>
+    <div class="card">
+      <div class="chhead"><span class="kl" id="opMapN"></span><div class="seg" id="opModo"><button type="button" data-m="pontos" class="on">Pontos</button><button type="button" data-m="bairro">Por bairro</button></div></div>
+      <div id="opMap"></div>
+      <div class="mpl" id="opLeg"></div>
+    </div>
+
+    <h2>Onde estamos acumulando <small>bairros com mais OS esperando</small></h2>
+    <div class="wrap"><table class="opt" id="opBai"></table></div>
+
+    <div class="grid two" style="margin-top:6px">
+      <div>
+        <h2>Dia a dia <small>OS recebidas por dia e como estão hoje</small></h2>
+        <div class="card"><div class="opch"><canvas id="opDia" role="img" aria-label="OS recebidas por dia"></canvas></div><div class="ks" id="opDiaN" style="margin-top:8px"></div></div>
+      </div>
+      <div>
+        <h2>Por cidade <small>Salvador e Lauro de Freitas</small></h2>
+        <div class="wrap"><table class="opt" id="opCidT" style="min-width:0"></table></div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div>
+        <h2>Quanto tempo até um wily pegar <small>da chegada da OS ao primeiro wily</small></h2>
+        <div class="card" id="opPega"></div>
+      </div>
+      <div>
+        <h2>Há quanto tempo as abertas esperam <small>OS em aberto agora</small></h2>
+        <div class="card" id="opIdade"></div>
+      </div>
+    </div>
+
+    <h2>Lista de OS <small id="opCnt"></small></h2>
+    <div class="tools"><input id="opBusca" type="search" placeholder="Buscar por número da OS ou bairro"></div>
+    <div class="wrap opd"><table class="opt lst" id="opLst"></table></div>
+    <div class="foot">
+      Situação: <b>Concluída</b> = OS solucionada; <b>Em aberto</b> = aberta ou em atendimento (ainda sem vistoria concluída); <b>Cancelada</b> = cancelada na origem (em Salvador, todas por serviço duplicado ou muito antigo, por isso não entram como perda). "Até pegar" = da chegada da OS à primeira vez que um wily a aceitou. "Desistências" = quantas vezes um wily aceitou e saiu. As OS chegam em lotes (vários números no mesmo minuto), então a hora de chegada não diz nada; o que importa é o dia e a espera. Posições arredondadas (cerca de 100 m); o número da OS aparece só para quem tem login. Dados dos últimos 150 dias.
+    </div>
+  </div>
+
   </main>
 </div>
 <div id="tip"></div>
@@ -580,6 +673,188 @@ $('ord').addEventListener('click',function(e){var b=e.target.closest('button');i
   var s=sget('rc_'+SLUG);if(!s)return;
   try{sess=JSON.parse(s);var j=await entrar(sess.e,sess.t,false);abrir(j)}catch(x){sset('rc_'+SLUG,null)}
 })();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+// ===== Aba "Operação de OS" (molde do Radar Comgás) =====
+var API_OP='https://automacoes.anxparticipacoes.com.br/webhook/radar-salvador-operacao';
+var TZ='America/Sao_Paulo';
+var $=function(i){return document.getElementById(i)};
+var COR={ok:'#1E9E6A',open:'#DE8B3C',canc:'#8A8FA3',perd:'#CD3844'};
+var NOME={ok:'Concluída',open:'Em aberto',canc:'Cancelada',perd:'Perdida'};
+var fmtDia=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+var TODAS=[],VIS=[],loaded=false,loading=false,MP=null,ML=null,CH=null;
+var st={per:'30',d1:null,d2:null,cid:'',show:{ok:true,open:true,canc:true,perd:true},modo:'pontos',busca:'',sort:{k:'c',dir:-1}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function N(n){return Number(n||0).toLocaleString('pt-BR')}
+function pct(a,b){return b?Math.round(a*100/b):0}
+function dia(ms){return fmtDia.format(new Date(ms))}
+function addDias(iso,n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function br(iso){return iso.slice(8,10)+'/'+iso.slice(5,7)}
+function bTxt(s){return String(s||'').toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()})}
+function dur(m){if(m==null)return '—';if(m<60)return Math.round(m)+' min';if(m<2880)return (m/60).toFixed(m<600?1:0).replace('.',',')+' h';return (m/1440).toFixed(1).replace('.',',')+' dias'}
+function med(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var h=Math.floor(a.length/2);return a.length%2?a[h]:(a[h-1]+a[h])/2}
+function cat(r){if(r.st==='solucionada')return 'ok';if(r.st==='cancelada')return 'canc';if(r.st==='nao solucionada')return 'perd';return 'open'}
+function sess(){try{return JSON.parse(sessionStorage.getItem('rc_salvador'))}catch(e){return null}}
+function tema(){return document.documentElement.getAttribute('data-theme')==='dark'}
+
+// ----- abas -----
+function setTab(t){
+  $('vgView').style.display=t==='vg'?'':'none';$('opView').style.display=t==='op'?'':'none';
+  Array.prototype.forEach.call($('tabs').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
+  if(t==='op'){if(!loaded)carregar();else{aplicar();setTimeout(function(){if(MP)MP.invalidateSize()},80)}}
+}
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+$('bref').addEventListener('click',function(){if(loaded&&$('opView').style.display!=='none')carregar()});
+
+// ----- dados -----
+function carregar(){
+  var s=sess();if(!s){$('opMsg').innerHTML='<div class="err">Entre de novo para ver a operação.</div>';return}
+  if(loading)return;loading=true;$('opMsg').innerHTML='<div class="ks">Carregando as OS...</div>';
+  fetch(API_OP+'?e='+encodeURIComponent(s.e)+'&t='+encodeURIComponent(s.t)+'&a=dados',{cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){
+    if(!j||!j.rows)throw new Error(j&&j.erro?j.erro:'resposta vazia');
+    TODAS=j.rows.map(function(a){
+      var r={id:a[0],os:String(a[1]||''),st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:a[7]||'SEM BAIRRO',ci:a[8]||'',la:a[9],lo:a[10],mot:a[11]||''};
+      r.cat=cat(r);r.dia=dia(r.c);r.t=r.p?Math.max(0,Math.round((r.p-r.c)/60000)):null;r.conc=(r.fim&&r.c)?Math.max(0,Math.round((r.fim-r.c)/60000)):null;return r});
+    loaded=true;$('opMsg').innerHTML='';
+    var cs={};TODAS.forEach(function(r){if(r.ci)cs[r.ci]=1});var at=$('opCid').value;
+    $('opCid').innerHTML='<option value="">Todas</option>'+Object.keys(cs).sort().map(function(c){return '<option value="'+esc(c)+'">'+esc(bTxt(c))+'</option>'}).join('');$('opCid').value=at;
+    aplicar();
+  }).catch(function(e){$('opMsg').innerHTML='<div class="err">Não consegui carregar a operação agora ('+esc(e.message)+'). Use Atualizar para tentar de novo.</div>'}).then(function(){loading=false});
+}
+
+// ----- filtros -----
+function intervalo(){
+  var hoje=dia(Date.now());
+  if(st.per==='custom')return [st.d1||'2000-01-01',st.d2||hoje];
+  if(st.per==='hoje')return [hoje,hoje];
+  var n=parseInt(st.per,10);if(!n)return ['2000-01-01',hoje];
+  return [addDias(hoje,-(n-1)),hoje];
+}
+function aplicar(){
+  var iv=intervalo();
+  if(st.per!=='0'){$('opD1').value=iv[0];$('opD2').value=iv[1]}else{var mn=TODAS.length?dia(Math.min.apply(null,TODAS.map(function(r){return r.c}))):iv[1];$('opD1').value=mn;$('opD2').value=iv[1]}
+  VIS=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.cid||r.ci===st.cid)});
+  kpis();mapa();bairros();grafDia();cidades();faixas();tabela();
+}
+$('opQ').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.per=b.dataset.p;Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});aplicar()});
+function custom(){st.per='custom';st.d1=$('opD1').value;st.d2=$('opD2').value;Array.prototype.forEach.call($('opQ').querySelectorAll('button'),function(x){x.classList.remove('on')});aplicar()}
+$('opD1').addEventListener('change',custom);$('opD2').addEventListener('change',custom);
+$('opCid').addEventListener('change',function(){st.cid=this.value;aplicar()});
+$('opChips').addEventListener('change',function(e){var i=e.target;st.show[i.dataset.c]=i.checked;if(i.dataset.c==='canc')st.show.perd=i.checked;mapa();tabela()});
+$('opModo').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.modo=b.dataset.m;Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});mapa()});
+$('opBusca').addEventListener('input',function(){st.busca=this.value;tabela()});
+
+// ----- indicadores -----
+function conta(A){var o={n:A.length,ok:0,open:0,canc:0,perd:0,nd:0,t:[],c:[]};A.forEach(function(r){o[r.cat]++;if(r.nd>0)o.nd++;if(r.t!=null)o.t.push(r.t);if(r.cat==='ok'&&r.conc!=null)o.c.push(r.conc)});return o}
+function card(lb,vl,sub,extra){return '<div class="card"><div class="kl">'+lb+'</div><div class="kv">'+vl+'</div><div class="ks">'+sub+'</div>'+(extra||'')+'</div>'}
+function kpis(){
+  var a=conta(VIS),uteis=a.ok+a.open+a.perd;
+  var ab=TODAS.filter(function(r){return r.cat==='open'}),ab7=ab.filter(function(r){return Date.now()-r.c>7*864e5});
+  var html=card('Recebidas',N(a.n),'OS no período')
+   +card('Concluídas',N(a.ok),pct(a.ok,uteis)+'% das que não foram canceladas','<div class="bar"><span style="width:'+pct(a.ok,a.n)+'%;background:'+COR.ok+'"></span><span style="width:'+pct(a.open,a.n)+'%;background:'+COR.open+'"></span><span style="width:'+pct(a.canc+a.perd,a.n)+'%;background:'+COR.canc+'"></span></div>')
+   +card('Em aberto',N(a.open),'das recebidas no período')
+   +card('Canceladas',N(a.canc+a.perd),'na origem (duplicadas ou antigas)')
+   +card('Até um wily pegar',dur(med(a.t)),'mediana ('+N(a.t.length)+' OS)')
+   +card('Até concluir',dur(med(a.c)),'mediana, da chegada ao fim da vistoria')
+   +card('Com desistência',N(a.nd),'OS em que um wily aceitou e saiu');
+  $('opKp').innerHTML=html;
+  var ins=[];
+  ins.push('<p><b>Hoje há '+N(ab.length)+' OS abertas</b> em Salvador e Lauro de Freitas; <b>'+N(ab7.length)+' ('+pct(ab7.length,ab.length)+'%)</b> esperam há mais de 7 dias (vale para a cidade toda, sem filtros).</p>');
+  var tm=med(a.t);if(tm!=null)ins.push('<p>No período, o primeiro wily levou <b>'+dur(tm)+'</b> (mediana) para pegar uma OS.</p>');
+  var by={};ab.forEach(function(r){by[r.b]=(by[r.b]||0)+1});var top=Object.keys(by).sort(function(x,y){return by[y]-by[x]}).slice(0,3);
+  if(top.length)ins.push('<p>Maior fila agora: '+top.map(function(b){return '<b>'+esc(bTxt(b))+'</b> ('+by[b]+')'}).join(', ')+'.</p>');
+  $('opIns').innerHTML=ins.join('');
+}
+
+// ----- mapa -----
+function popup(r){
+  return '<b>OS '+esc(r.os)+'</b><br>'+esc(bTxt(r.b))+' · '+esc(bTxt(r.ci))+'<br>Chegou: '+fmtDH.format(new Date(r.c)).replace(',',' às')+'<br>Situação: <b>'+NOME[r.cat]+'</b>'
+   +'<div class="pm">'+(r.t!=null?'1º wily pegou após '+dur(r.t):'Nenhum wily pegou ainda')+(r.nd?' · '+r.nd+' desistência(s)':'')
+   +(r.cat==='ok'&&r.conc!=null?'<br>Concluída em '+dur(r.conc):'')+(r.cat==='canc'&&r.mot?'<br>Motivo: '+esc(r.mot):'')+(r.cat==='open'?'<br>Aberta há '+dur((Date.now()-r.c)/60000):'')+'</div>';
+}
+function corIdade(r){var d=(Date.now()-r.c)/864e5;return d>7?'#CD3844':(d>2?'#DE8B3C':'#1E7FC4')}
+function mapa(){
+  var pts=VIS.filter(function(r){return st.show[r.cat]&&isFinite(r.la)&&isFinite(r.lo)&&r.la!=null});
+  $('opMapN').textContent=N(pts.length)+' OS no mapa';
+  $('opLeg').innerHTML=st.modo==='pontos'?'<span><i style="background:'+COR.ok+'"></i>Concluída</span><span><i style="background:#1E7FC4"></i>Aberta até 2 dias</span><span><i style="background:#DE8B3C"></i>3 a 7 dias</span><span><i style="background:#CD3844"></i>Aberta há mais de 7 dias</span><span><i style="background:'+COR.canc+'"></i>Cancelada</span>':'<span>Tamanho = OS abertas no bairro; cor = % delas ainda abertas (azul baixo, vermelho alto)</span>';
+  if(typeof L==='undefined'){$('opMap').innerHTML='<div style="padding:24px;font-size:13px">O mapa não carregou neste navegador.</div>';return}
+  if(!MP){
+    MP=L.map('opMap',{scrollWheelZoom:false}).setView([-12.97,-38.46],11);
+    var tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}),te=0;
+    tl.on('tileerror',function(){te++;if(te===4){MP.removeLayer(tl);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Esri, HERE, Garmin, OpenStreetMap',maxZoom:19}).addTo(MP)}});
+    tl.addTo(MP);ML=L.layerGroup().addTo(MP);
+  }
+  ML.clearLayers();var bounds=[];
+  if(st.modo==='pontos'){
+    pts.forEach(function(r){
+      var cor=r.cat==='open'?corIdade(r):COR[r.cat];
+      L.circleMarker([r.la,r.lo],{radius:r.cat==='open'?8:6,color:'#fff',weight:1.5,fillColor:cor,fillOpacity:r.cat==='canc'?.55:.9}).bindPopup(popup(r)).addTo(ML);bounds.push([r.la,r.lo]);
+    });
+  }else{
+    var g={};pts.forEach(function(r){var o=g[r.b]=g[r.b]||{b:r.b,n:0,ab:0,la:0,lo:0};o.n++;o.la+=r.la;o.lo+=r.lo;if(r.cat==='open')o.ab++});
+    Object.keys(g).forEach(function(k){var o=g[k];if(!o.ab)return;var la=o.la/o.n,lo=o.lo/o.n,p=pct(o.ab,o.n);var cor=p>=60?'#CD3844':p>=30?'#DE8B3C':'#1E7FC4';
+      L.circleMarker([la,lo],{radius:8+Math.sqrt(o.ab)*4,color:'#fff',weight:2,fillColor:cor,fillOpacity:.75}).bindPopup('<b>'+esc(bTxt(o.b))+'</b><br>'+o.ab+' abertas de '+o.n+' recebidas ('+p+'%)').addTo(ML);bounds.push([la,lo])});
+  }
+  if(bounds.length)MP.fitBounds(bounds,{padding:[30,30],maxZoom:14});
+  setTimeout(function(){MP.invalidateSize()},120);
+}
+
+// ----- bairros -----
+function bairros(){
+  var g={};VIS.forEach(function(r){var o=g[r.b]=g[r.b]||{b:r.b,n:0,ok:0,ab:0,nd:0,id:[]};o.n++;if(r.cat==='ok')o.ok++;if(r.cat==='open'){o.ab++;o.id.push((Date.now()-r.c)/60000)}if(r.nd>0)o.nd++});
+  var L2=Object.keys(g).map(function(k){return g[k]}).filter(function(o){return o.n>=3}).sort(function(x,y){return y.ab-x.ab||y.n-x.n}).slice(0,25);
+  $('opBai').innerHTML='<thead><tr><th>Bairro</th><th>Recebidas</th><th>Concluídas</th><th>Abertas</th><th>% aberta</th><th>Espera mediana das abertas</th><th>Com desistência</th></tr></thead><tbody>'
+   +(L2.map(function(o){var p=pct(o.ab,o.n);return '<tr><td><b>'+esc(bTxt(o.b))+'</b></td><td class="m">'+N(o.n)+'</td><td class="m">'+N(o.ok)+'</td><td class="m'+(o.ab>=15?' hot':'')+'">'+N(o.ab)+'</td><td class="m'+(p>=60?' hot':'')+'">'+p+'%</td><td class="m">'+dur(med(o.id))+'</td><td class="m">'+N(o.nd)+'</td></tr>'}).join('')||'<tr><td colspan="7">Sem OS no período.</td></tr>')+'</tbody>';
+}
+
+// ----- dia a dia -----
+function grafDia(){
+  var g={};VIS.forEach(function(r){var o=g[r.dia]=g[r.dia]||{ok:0,open:0,canc:0};o[r.cat==='perd'?'canc':r.cat]++});
+  var ds=Object.keys(g).sort();
+  $('opDiaN').textContent=ds.length?'As OS chegam em lotes: '+ds.length+' dias com chegada no período, no máximo '+N(Math.max.apply(null,ds.map(function(d){return g[d].ok+g[d].open+g[d].canc})))+' num dia.':'Sem OS no período.';
+  if(typeof Chart==='undefined')return;
+  if(CH)CH.destroy();
+  var tx=getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#5E6275',ln=getComputedStyle(document.documentElement).getPropertyValue('--lin').trim()||'#E3E0D9';
+  CH=new Chart($('opDia'),{type:'bar',data:{labels:ds.map(br),datasets:[
+    {label:'Concluída',data:ds.map(function(d){return g[d].ok}),backgroundColor:COR.ok,stack:'a'},
+    {label:'Em aberto',data:ds.map(function(d){return g[d].open}),backgroundColor:COR.open,stack:'a'},
+    {label:'Cancelada',data:ds.map(function(d){return g[d].canc}),backgroundColor:COR.canc,stack:'a'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tx,boxWidth:12}}},scales:{x:{stacked:true,ticks:{color:tx},grid:{display:false}},y:{stacked:true,ticks:{color:tx,precision:0},grid:{color:ln}}}}});
+}
+
+// ----- cidades e faixas -----
+function cidades(){
+  var g={};VIS.forEach(function(r){var k=r.ci||'(sem cidade)';var o=g[k]=g[k]||{n:0,ok:0,ab:0,t:[]};o.n++;if(r.cat==='ok')o.ok++;if(r.cat==='open')o.ab++;if(r.t!=null)o.t.push(r.t)});
+  $('opCidT').innerHTML='<thead><tr><th>Cidade</th><th>Recebidas</th><th>Concluídas</th><th>Abertas</th><th>Até pegar</th></tr></thead><tbody>'+Object.keys(g).sort(function(a,b){return g[b].n-g[a].n}).map(function(k){var o=g[k];return '<tr><td><b>'+esc(bTxt(k))+'</b></td><td class="m">'+N(o.n)+'</td><td class="m">'+N(o.ok)+' ('+pct(o.ok,o.n)+'%)</td><td class="m">'+N(o.ab)+'</td><td class="m">'+dur(med(o.t))+'</td></tr>'}).join('')+'</tbody>';
+}
+function faixaHTML(fx,cor){var tot=fx.reduce(function(s,f){return s+f[1]},0)||1,mx=Math.max.apply(null,fx.map(function(f){return f[1]}))||1;return fx.map(function(f){return '<div class="osrow"><span class="nm">'+f[0]+'</span><span class="bg"><i style="width:'+(f[1]*100/mx)+'%;background:'+(f[2]||cor)+'"></i></span><span class="v">'+N(f[1])+' · '+pct(f[1],tot)+'%</span></div>'}).join('')}
+function faixas(){
+  var lim=[[60,'até 1 h'],[360,'1 a 6 h'],[1440,'6 a 24 h'],[4320,'1 a 3 dias'],[10080,'3 a 7 dias'],[1e12,'mais de 7 dias']],c=lim.map(function(l){return [l[1],0]});
+  VIS.forEach(function(r){if(r.t==null)return;for(var i=0;i<lim.length;i++){if(r.t<=lim[i][0]){c[i][1]++;break}}});
+  var nP=c.reduce(function(s,x){return s+x[1]},0),sem=VIS.filter(function(r){return r.t==null&&r.cat==='open'}).length;
+  $('opPega').innerHTML=(nP?faixaHTML(c,'#1E7FC4'):'<div class="ks">Nenhuma OS pega no período.</div>')+(sem?'<div class="ks" style="margin-top:8px">'+N(sem)+' OS do período ainda não foram pegas por nenhum wily.</div>':'');
+  var ab=TODAS.filter(function(r){return r.cat==='open'&&(!st.cid||r.ci===st.cid)});
+  var lm=[[2,'até 2 dias','#1E7FC4'],[7,'3 a 7 dias','#DE8B3C'],[15,'8 a 15 dias','#CD3844'],[1e9,'mais de 15 dias','#8A1E2A']],f=lm.map(function(l){return [l[1],0,l[2]]});
+  ab.forEach(function(r){var d=(Date.now()-r.c)/864e5;for(var i=0;i<lm.length;i++){if(d<=lm[i][0]){f[i][1]++;break}}});
+  $('opIdade').innerHTML=ab.length?faixaHTML(f,'#CD3844')+'<div class="ks" style="margin-top:8px">'+N(ab.length)+' OS abertas agora (não depende do período).</div>':'<div class="ks">Nenhuma OS aberta agora.</div>';
+}
+
+// ----- lista -----
+function tabela(){
+  var q=st.busca.trim().toLowerCase();
+  var L2=VIS.filter(function(r){return st.show[r.cat]&&(!q||r.os.toLowerCase().indexOf(q)>=0||r.b.toLowerCase().indexOf(q)>=0)});
+  var k=st.sort.k,d=st.sort.dir;
+  L2.sort(function(a,b){var x=k==='b'?a.b:(k==='t'?(a.t==null?-1:a.t):(k==='nd'?a.nd:a.c)),y=k==='b'?b.b:(k==='t'?(b.t==null?-1:b.t):(k==='nd'?b.nd:b.c));return (x>y?1:x<y?-1:0)*d});
+  $('opCnt').textContent=N(L2.length)+' OS'+(L2.length>300?' (mostrando 300)':'');
+  var th=function(l,kk){return '<th class="srt" data-k="'+kk+'">'+l+(st.sort.k===kk?(st.sort.dir>0?' ▲':' ▼'):'')+'</th>'};
+  $('opLst').innerHTML='<thead><tr>'+th('Chegou','c')+'<th>Situação</th>'+th('Bairro','b')+'<th>Cidade</th>'+th('Até pegar','t')+th('Desist.','nd')+'<th>OS</th></tr></thead><tbody>'
+   +L2.slice(0,300).map(function(r){return '<tr><td class="m">'+fmtDH.format(new Date(r.c)).replace(',','')+'</td><td><span class="opst" style="background:'+COR[r.cat]+'">'+NOME[r.cat]+'</span></td><td>'+esc(bTxt(r.b))+'</td><td>'+esc(bTxt(r.ci))+'</td><td class="m">'+dur(r.t)+'</td><td class="m">'+r.nd+'</td><td class="m">'+esc(r.os)+'</td></tr>'}).join('')+'</tbody>';
+}
+$('opLst').addEventListener('click',function(e){var t=e.target.closest('th.srt');if(!t)return;var k=t.dataset.k;if(st.sort.k===k)st.sort.dir*=-1;else{st.sort.k=k;st.sort.dir=k==='b'?1:-1}tabela()});
 })();
 </script>
 </body>
