@@ -217,6 +217,12 @@ html[data-theme=dark] .leaflet-popup-content .pm{color:#5E6275;border-top-color:
 .opt .hot{color:var(--verm);font-weight:700}
 .opst{display:inline-block;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 9px;color:#fff;white-space:nowrap}
 .opch{position:relative;height:260px}
+.peg{margin-top:8px;padding-top:7px;border-top:1px solid #E3E0D9;font-size:12px;line-height:1.5}
+.peg .sm{color:#5E6275;font-size:11.5px}
+.gsh{margin:4px 0 2px}.gsh p{font-size:13px;color:var(--mut);max-width:78ch;line-height:1.55;margin:6px 0 0}
+.opt td.t,.opt th.t{text-align:left}
+.gsb{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}
+.gs-up{color:#1E9E6A;font-weight:700}.gs-dn{color:#CD3844;font-weight:700}
 .opd{max-height:520px;overflow:auto}
 html[data-theme=dark] .opf select{background:#12205C;color:var(--tx);border-color:var(--lin)}
 html[data-theme=dark] .opt th{background:#12205C}
@@ -262,7 +268,7 @@ html[data-theme=dark] .opk .card .bar{background:#1A2766}
 
   <main>
     <div id="msg"></div>
-    <div class="tabs" id="tabs"><button type="button" data-t="vg" class="on">Visão geral</button><button type="button" data-t="op">Operação de OS</button></div>
+    <div class="tabs" id="tabs"><button type="button" data-t="vg" class="on">Visão geral</button><button type="button" data-t="op">Operação de OS</button><button type="button" data-t="gs" id="tabGs" style="display:none">Gestão</button></div>
     <div id="vgView">
 
 
@@ -403,6 +409,14 @@ html[data-theme=dark] .opk .card .bar{background:#1A2766}
     </div>
   </div>
 
+  <div id="gsView" style="display:none">
+    <div id="gsMsg"></div>
+    <div class="card opf" id="gsFil"><span class="kl">Período</span>
+      <div class="seg" id="gsQ"><button type="button" data-p="hoje">Hoje</button><button type="button" data-p="7">7 dias</button><button type="button" data-p="30" class="on">30 dias</button><button type="button" data-p="0">Desde o início</button></div>
+    </div>
+    <div id="gsBody"></div>
+  </div>
+
   </main>
 </div>
 <div id="tip"></div>
@@ -461,7 +475,7 @@ $('bref').onclick=async function(){
   try{var j=await entrar(sess.e,sess.t,false);abrir(j)}catch(x){$('msg').innerHTML='<div class="err">Não consegui atualizar agora. Tente de novo.</div>'}
   this.disabled=false;this.textContent='Atualizar';
 };
-function abrir(j){
+function abrir(j){window.__rcUsr=(j&&j.usuario)||null;try{window.dispatchEvent(new Event("rcusr"))}catch(e){}
   D=j;$('login').style.display='none';$('app').style.display='block';$('msg').innerHTML='';
   var g=new Date(j.geradoEm);
   $('upd').textContent='Atualizado às '+g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})+' de '+g.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
@@ -686,7 +700,7 @@ var COR={ok:'#1E9E6A',open:'#DE8B3C',canc:'#8A8FA3',perd:'#CD3844'};
 var NOME={ok:'Concluída',open:'Em aberto',canc:'Cancelada',perd:'Perdida'};
 var fmtDia=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
 var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-var TODAS=[],VIS=[],loaded=false,loading=false,MP=null,ML=null,CH=null;
+var TODAS=[],VIS=[],loaded=false,loading=false,MP=null,ML=null,CH=null,CHG=null,USU=null,GESTAO=null;
 var st={per:'30',d1:null,d2:null,cid:'',show:{ok:true,open:true,canc:true,perd:true},modo:'pontos',busca:'',sort:{k:'c',dir:-1}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function N(n){return Number(n||0).toLocaleString('pt-BR')}
@@ -702,28 +716,34 @@ function sess(){try{return JSON.parse(sessionStorage.getItem('rc_salvador'))}cat
 function tema(){return document.documentElement.getAttribute('data-theme')==='dark'}
 
 // ----- abas -----
+function ehLider(){var u=USU||window.__rcUsr;return !!(u&&u.role&&u.role!=='operador')}
+function mostrarAbaGs(){$('tabGs').style.display=ehLider()?'':'none'}
+window.addEventListener('rcusr',mostrarAbaGs);mostrarAbaGs();
 function setTab(t){
-  $('vgView').style.display=t==='vg'?'':'none';$('opView').style.display=t==='op'?'':'none';
+  if(t==='gs'&&!ehLider())t='op';
+  $('vgView').style.display=t==='vg'?'':'none';$('opView').style.display=t==='op'?'':'none';$('gsView').style.display=t==='gs'?'':'none';
   Array.prototype.forEach.call($('tabs').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
   if(t==='op'){if(!loaded)carregar();else{aplicar();setTimeout(function(){if(MP)MP.invalidateSize()},80)}}
+  if(t==='gs'){if(!loaded)carregar();else renderGestao()}
 }
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t)});
-$('bref').addEventListener('click',function(){if(loaded&&$('opView').style.display!=='none')carregar()});
+$('bref').addEventListener('click',function(){if(loaded&&($('opView').style.display!=='none'||$('gsView').style.display!=='none'))carregar()});
 
 // ----- dados -----
 function carregar(){
   var s=sess();if(!s){$('opMsg').innerHTML='<div class="err">Entre de novo para ver a operação.</div>';return}
-  if(loading)return;loading=true;$('opMsg').innerHTML='<div class="ks">Carregando as OS...</div>';
+  if(loading)return;loading=true;$('opMsg').innerHTML='<div class="ks">Carregando as OS...</div>';$('gsMsg').innerHTML='<div class="ks">Carregando...</div>';
   fetch(API_OP+'?e='+encodeURIComponent(s.e)+'&t='+encodeURIComponent(s.t)+'&a=dados',{cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){
     if(!j||!j.rows)throw new Error(j&&j.erro?j.erro:'resposta vazia');
+    USU=j.usuario||null;GESTAO=j.gestao||null;mostrarAbaGs();
     TODAS=j.rows.map(function(a){
-      var r={id:a[0],os:String(a[1]||''),st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:a[7]||'SEM BAIRRO',ci:a[8]||'',la:a[9],lo:a[10],mot:a[11]||''};
+      var r={id:a[0],os:String(a[1]||''),st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:a[7]||'SEM BAIRRO',ci:a[8]||'',la:a[9],lo:a[10],mot:a[11]||'',eg:a[12]||null};
       r.cat=cat(r);r.dia=dia(r.c);r.t=r.p?Math.max(0,Math.round((r.p-r.c)/60000)):null;r.conc=(r.fim&&r.c)?Math.max(0,Math.round((r.fim-r.c)/60000)):null;return r});
-    loaded=true;$('opMsg').innerHTML='';
+    loaded=true;$('opMsg').innerHTML='';$('gsMsg').innerHTML='';
     var cs={};TODAS.forEach(function(r){if(r.ci)cs[r.ci]=1});var at=$('opCid').value;
     $('opCid').innerHTML='<option value="">Todas</option>'+Object.keys(cs).sort().map(function(c){return '<option value="'+esc(c)+'">'+esc(bTxt(c))+'</option>'}).join('');$('opCid').value=at;
     aplicar();
-  }).catch(function(e){$('opMsg').innerHTML='<div class="err">Não consegui carregar a operação agora ('+esc(e.message)+'). Use Atualizar para tentar de novo.</div>'}).then(function(){loading=false});
+  }).catch(function(e){var m='<div class="err">Não consegui carregar a operação agora ('+esc(e.message)+'). Use Atualizar para tentar de novo.</div>';$('opMsg').innerHTML=m;$('gsMsg').innerHTML=m}).then(function(){loading=false});
 }
 
 // ----- filtros -----
@@ -738,10 +758,11 @@ function aplicar(){
   var iv=intervalo();
   if(st.per!=='0'){$('opD1').value=iv[0];$('opD2').value=iv[1]}else{var mn=TODAS.length?dia(Math.min.apply(null,TODAS.map(function(r){return r.c}))):iv[1];$('opD1').value=mn;$('opD2').value=iv[1]}
   VIS=TODAS.filter(function(r){return r.dia>=iv[0]&&r.dia<=iv[1]&&(!st.cid||r.ci===st.cid)});
-  kpis();mapa();bairros();grafDia();cidades();faixas();tabela();
+  kpis();mapa();bairros();grafDia();cidades();faixas();tabela();renderGestao();
 }
 $('opQ').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.per=b.dataset.p;Array.prototype.forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});aplicar()});
 function custom(){st.per='custom';st.d1=$('opD1').value;st.d2=$('opD2').value;Array.prototype.forEach.call($('opQ').querySelectorAll('button'),function(x){x.classList.remove('on')});aplicar()}
+$('gsQ').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st.per=b.dataset.p;Array.prototype.forEach.call($('opQ').querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.p===st.per)});aplicar()});
 $('opD1').addEventListener('change',custom);$('opD2').addEventListener('change',custom);
 $('opCid').addEventListener('change',function(){st.cid=this.value;aplicar()});
 $('opChips').addEventListener('change',function(e){var i=e.target;st.show[i.dataset.c]=i.checked;if(i.dataset.c==='canc')st.show.perd=i.checked;mapa();tabela()});
@@ -774,13 +795,13 @@ function kpis(){
 function popup(r){
   return '<b>OS '+esc(r.os)+'</b><br>'+esc(bTxt(r.b))+' · '+esc(bTxt(r.ci))+'<br>Chegou: '+fmtDH.format(new Date(r.c)).replace(',',' às')+'<br>Situação: <b>'+NOME[r.cat]+'</b>'
    +'<div class="pm">'+(r.t!=null?'1º wily pegou após '+dur(r.t):'Nenhum wily pegou ainda')+(r.nd?' · '+r.nd+' desistência(s)':'')
-   +(r.cat==='ok'&&r.conc!=null?'<br>Concluída em '+dur(r.conc):'')+(r.cat==='canc'&&r.mot?'<br>Motivo: '+esc(r.mot):'')+(r.cat==='open'?'<br>Aberta há '+dur((Date.now()-r.c)/60000):'')+'</div>';
+   +(r.cat==='ok'&&r.conc!=null?'<br>Concluída em '+dur(r.conc):'')+(r.cat==='canc'&&r.mot?'<br>Motivo: '+esc(r.mot):'')+(r.cat==='open'?'<br>Aberta há '+dur((Date.now()-r.c)/60000):'')+'</div>'+blocoEng(r);
 }
 function corIdade(r){var d=(Date.now()-r.c)/864e5;return d>7?'#CD3844':(d>2?'#DE8B3C':'#1E7FC4')}
 function mapa(){
   var pts=VIS.filter(function(r){return st.show[r.cat]&&isFinite(r.la)&&isFinite(r.lo)&&r.la!=null});
   $('opMapN').textContent=N(pts.length)+' OS no mapa';
-  $('opLeg').innerHTML=st.modo==='pontos'?'<span><i style="background:'+COR.ok+'"></i>Concluída</span><span><i style="background:#1E7FC4"></i>Aberta até 2 dias</span><span><i style="background:#DE8B3C"></i>3 a 7 dias</span><span><i style="background:#CD3844"></i>Aberta há mais de 7 dias</span><span><i style="background:'+COR.canc+'"></i>Cancelada</span>':'<span>Tamanho = OS abertas no bairro; cor = % delas ainda abertas (azul baixo, vermelho alto)</span>';
+  $('opLeg').innerHTML=st.modo==='pontos'?'<span><i style="background:'+COR.ok+'"></i>Concluída</span><span><i style="background:#1E7FC4"></i>Aberta até 2 dias</span><span><i style="background:#DE8B3C"></i>3 a 7 dias</span><span><i style="background:#CD3844"></i>Aberta há mais de 7 dias</span><span><i style="background:'+COR.canc+'"></i>Cancelada</span><span><i style="background:#fff;border:3px solid #2E6BD9"></i>Contorno azul: recebeu engajamento</span>':'<span>Tamanho = OS abertas no bairro; cor = % delas ainda abertas (azul baixo, vermelho alto)</span>';
   if(typeof L==='undefined'){$('opMap').innerHTML='<div style="padding:24px;font-size:13px">O mapa não carregou neste navegador.</div>';return}
   if(!MP){
     MP=L.map('opMap',{scrollWheelZoom:false}).setView([-12.97,-38.46],11);
@@ -792,7 +813,7 @@ function mapa(){
   if(st.modo==='pontos'){
     pts.forEach(function(r){
       var cor=r.cat==='open'?corIdade(r):COR[r.cat];
-      L.circleMarker([r.la,r.lo],{radius:r.cat==='open'?8:6,color:'#fff',weight:1.5,fillColor:cor,fillOpacity:r.cat==='canc'?.55:.9}).bindPopup(popup(r)).addTo(ML);bounds.push([r.la,r.lo]);
+      L.circleMarker([r.la,r.lo],{radius:r.cat==='open'?8:6,color:r.eg?'#2E6BD9':'#fff',weight:r.eg?3:1.5,fillColor:cor,fillOpacity:r.cat==='canc'?.55:.9}).bindPopup(popup(r)).addTo(ML);bounds.push([r.la,r.lo]);
     });
   }else{
     var g={};pts.forEach(function(r){var o=g[r.b]=g[r.b]||{b:r.b,n:0,ab:0,la:0,lo:0};o.n++;o.la+=r.la;o.lo+=r.lo;if(r.cat==='open')o.ab++});
@@ -851,10 +872,79 @@ function tabela(){
   L2.sort(function(a,b){var x=k==='b'?a.b:(k==='t'?(a.t==null?-1:a.t):(k==='nd'?a.nd:a.c)),y=k==='b'?b.b:(k==='t'?(b.t==null?-1:b.t):(k==='nd'?b.nd:b.c));return (x>y?1:x<y?-1:0)*d});
   $('opCnt').textContent=N(L2.length)+' OS'+(L2.length>300?' (mostrando 300)':'');
   var th=function(l,kk){return '<th class="srt" data-k="'+kk+'">'+l+(st.sort.k===kk?(st.sort.dir>0?' ▲':' ▼'):'')+'</th>'};
-  $('opLst').innerHTML='<thead><tr>'+th('Chegou','c')+'<th>Situação</th>'+th('Bairro','b')+'<th>Cidade</th>'+th('Até pegar','t')+th('Desist.','nd')+'<th>OS</th></tr></thead><tbody>'
-   +L2.slice(0,300).map(function(r){return '<tr><td class="m">'+fmtDH.format(new Date(r.c)).replace(',','')+'</td><td><span class="opst" style="background:'+COR[r.cat]+'">'+NOME[r.cat]+'</span></td><td>'+esc(bTxt(r.b))+'</td><td>'+esc(bTxt(r.ci))+'</td><td class="m">'+dur(r.t)+'</td><td class="m">'+r.nd+'</td><td class="m">'+esc(r.os)+'</td></tr>'}).join('')+'</tbody>';
+  $('opLst').innerHTML='<thead><tr>'+th('Chegou','c')+'<th>Situação</th>'+th('Bairro','b')+'<th>Cidade</th>'+th('Até pegar','t')+th('Desist.','nd')+'<th>Engaj.</th><th>OS</th></tr></thead><tbody>'
+   +L2.slice(0,300).map(function(r){return '<tr><td class="m">'+fmtDH.format(new Date(r.c)).replace(',','')+'</td><td><span class="opst" style="background:'+COR[r.cat]+'">'+NOME[r.cat]+'</span></td><td>'+esc(bTxt(r.b))+'</td><td>'+esc(bTxt(r.ci))+'</td><td class="m">'+dur(r.t)+'</td><td class="m">'+r.nd+'</td><td class="m">'+(r.eg?'<span class="gsb" style="background:#2E6BD9" title="Recebeu envio de push">sim</span>':'—')+'</td><td class="m">'+esc(r.os)+'</td></tr>'}).join('')+'</tbody>';
 }
 $('opLst').addEventListener('click',function(e){var t=e.target.closest('th.srt');if(!t)return;var k=t.dataset.k;if(st.sort.k===k)st.sort.dir*=-1;else{st.sort.k=k;st.sort.dir=k==='b'?1:-1}tabela()});
+// ===== Engajamento (popup) e aba Gestão =====
+var ORIGEM={form:'Formulário de push',filas:'Monitor de filas',tag:'Pushes por tag (engajamento geral)',comgas:'Comgás automático'};
+function teEng(r){var g=r.eg;if(!g)return null;var m=Math.min(g[1]==null?1e18:g[1],g[5]==null?1e18:g[5],g[8]==null?1e18:g[8]);return m>=1e18?null:m}
+function blocoEng(r){
+  var g=r.eg,h='<div class="peg"><b>Engajamento</b>';
+  if(!g)return h+'<br><span class="sm">Nenhum push registrado para esta OS (o registro de Salvador começou em 21/12/2026).</span></div>';
+  if(g[0])h+='<br>Push para esta OS: <b>'+g[0]+(g[0]>1?' envios':' envio')+'</b> · alcançou <b>'+N(g[3])+'</b> wilys';
+  if(g[7])h+='<br>Push da região enquanto estava aberta: <b>'+g[7]+(g[7]>1?' envios':' envio')+'</b> · <b>'+N(g[9])+'</b> wilys no total';
+  if(g[4])h+='<br>Notas nos chats: <b>'+g[4]+'</b>'+(g[6]!=null?' · wily mais perto a <b>'+String(g[6]).replace('.',',')+' km</b>':'');
+  var te=teEng(r);
+  if(te!=null){var ap=Math.round((te-r.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':dur(ap)+' após a chegada')+'</b>';
+    if(r.cat==='ok'&&r.fim&&r.fim>=te)h+='<br>Concluída <b>'+dur(Math.round((r.fim-te)/60000))+'</b> após o 1º engajamento';
+    else if(r.cat==='open')h+='<br><span class="sm">Situação: engajada, aguardando um wily pegar.</span>'}
+  if(g[7]&&!g[0])h+='<br><span class="sm">Envio da região: não foi só para esta OS.</span>';
+  return h+'</div>';
+}
+function concl(a,b){var n=0;for(var i=0;i<TODAS.length;i++){var r=TODAS[i];if(r.cat==='ok'&&r.fim!=null&&r.fim>a&&r.fim<=b)n++}return n}
+function esperado(t,J){var s=0,d;for(d=1;d<=14;d++)s+=concl(t-d*864e5,t-d*864e5+J);return s/14}
+function renderGestao(){
+  var box=$('gsBody');if(!box)return;
+  if(CHG){CHG.destroy();CHG=null}
+  Array.prototype.forEach.call($('gsQ').querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.p===st.per)});
+  if(!(USU&&USU.role&&USU.role!=='operador'&&GESTAO)){box.innerHTML='';return}
+  var iv=intervalo(),ev=GESTAO.ev||[],J=3*36e5,agora=Date.now();
+  var evp=ev.filter(function(e){var d=dia(e[0]);return d>=iv[0]&&d<=iv[1]});
+  var prim=ev.length?Math.min.apply(null,ev.map(function(e){return e[0]})):null;
+  var nOS=0,nReg=0,alc=0,nNotas=0;
+  evp.forEach(function(e){if(e[2]==='p'){if(e[4])nOS++;else nReg++;alc+=e[3]}else nNotas+=e[3]});
+  var ab=TODAS.filter(function(r){return r.cat==='open'}),abEng=ab.filter(function(r){return r.eg});
+  var tt=[];TODAS.forEach(function(r){var te=teEng(r);if(r.cat==='ok'&&r.fim&&te!=null&&r.fim>=te)tt.push(Math.round((r.fim-te)/60000))});
+  // efeito nas 3 h seguintes (só envios sem OS e já com 3 h completas)
+  var real=0,esp=0,nm=0;
+  evp.forEach(function(e){if(e[2]!=='p'||e[4]||e[0]+J>agora)return;real+=concl(e[0],e[0]+J);esp+=esperado(e[0],J);nm++});
+  function k(lb,vl,dl){return '<div class="card"><div class="kl">'+lb+'</div><div class="kv">'+vl+'</div><div class="ks">'+dl+'</div></div>'}
+  var kp=k('Envios de push',N(nOS+nReg),nReg+' por região ou tag · '+nOS+' por OS')
+   +k('Wilys alcançados',N(alc),'soma dos envios (o mesmo wily pode contar mais de uma vez)')
+   +k('Notas nos chats',N(nNotas),'conversas de wilys na fila que receberam nota')
+   +k('OS abertas com engajamento',N(abEng.length)+'<small> de '+N(ab.length)+'</small>',ab.length?pct(abEng.length,ab.length)+'% das abertas agora receberam algum envio':'nenhuma OS aberta agora')
+   +k('Até concluir após o 1º engajamento',tt.length?dur(med(tt)):'—',tt.length?'mediana ('+N(tt.length)+' OS concluídas)':'ainda sem OS concluídas depois de um envio')
+   +k('Vistorias nas 3 h seguintes',nm?N(real)+'<small> vs '+esp.toFixed(1).replace('.',',')+' esperadas</small>':'—',nm?'em '+nm+(nm>1?' envios':' envio')+' já medidos; esperado = média das mesmas 3 h nos 14 dias anteriores':'medindo: precisa de 3 h depois do envio');
+  // por origem
+  var og={};evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}};if(e[2]==='p'){o.env++;o.alc+=e[3]}else o.nt+=e[3];if(e[4])o.os[e[4]]=1});
+  var linhas=Object.keys(ORIGEM).filter(function(o){return og[o]}).map(function(o){var x=og[o];return '<tr><td class="t"><b>'+ORIGEM[o]+'</b></td><td class="m">'+x.env+'</td><td class="m">'+N(x.alc)+'</td><td class="m">'+x.nt+'</td><td class="m">'+Object.keys(x.os).length+'</td></tr>'}).join('');
+  // por envio
+  var env=evp.filter(function(e){return e[2]==='p'}).sort(function(a,b){return b[0]-a[0]}).slice(0,40);
+  var te='';env.forEach(function(e){
+    var t=e[0],alvo=e[4]?'OS '+esc(e[4]):(e[7]?esc(bTxt(e[7])):(e[1]==='tag'?'Salvador (todos os wilys da lista)':esc(e[6]||'Salvador')));
+    var abertas=e[4]?'—':N(TODAS.filter(function(r){return r.cat!=='canc'&&r.c<=t&&(r.fim==null||r.fim>=t)}).length);
+    var medido=t+J<=agora,r3=medido?concl(t,t+J):null,e3=medido?esperado(t,J):null;
+    var dif=!medido?'medindo…':(r3>e3+0.5?'<span class="gs-up">acima</span>':(r3<e3-0.5?'<span class="gs-dn">abaixo</span>':'igual'));
+    te+='<tr><td class="t">'+fmtDH.format(new Date(t)).replace(',',' às')+'</td><td class="t">'+(ORIGEM[e[1]]||esc(e[1]))+(e[1]==='tag'||e[1]==='form'||e[1]==='filas'?'':'')+'</td><td class="t">'+alvo+'</td><td class="m">'+N(e[3])+'</td><td class="m">'+abertas+'</td><td class="m">'+(medido?r3:'—')+'</td><td class="m">'+(medido?e3.toFixed(1).replace('.',','):'—')+'</td><td>'+dif+'</td></tr>'});
+  // OS engajadas
+  var lst=VIS.filter(function(r){return r.eg}).sort(function(a,b){return b.c-a.c}).slice(0,40);
+  var tr=lst.map(function(r){var g=r.eg,t0=teEng(r);var ap=(r.cat==='ok'&&r.fim&&t0!=null&&r.fim>=t0)?dur(Math.round((r.fim-t0)/60000)):'—';
+    return '<tr><td class="t">'+esc(r.os)+'</td><td class="t">'+esc(bTxt(r.b))+'</td><td class="t">'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</td><td class="m">'+g[0]+'</td><td class="m">'+g[7]+'</td><td class="m">'+N(g[3]+g[9])+'</td><td class="m">'+g[4]+'</td><td class="t">'+NOME[r.cat]+'</td><td class="m">'+ap+'</td></tr>'}).join('');
+  var desde=prim?fmtDH.format(new Date(prim)).replace(',',' às'):'—';
+  box.innerHTML='<div class="gsh"><h2>Quanto engajamos e o que aconteceu depois <small>Embasa · Salvador</small></h2><p>O registro de Salvador começou em <b>'+desde+'</b>; antes disso não há dados de push e nota. Envio por região ou por tag vale para todas as OS que estavam abertas na hora (e no bairro, quando o pedido tinha bairro). Comparar com o esperado mostra relação, não prova que o envio causou a conclusão: Salvador recebe poucas OS por dia.</p></div>'
+   +'<div class="grid kp opk" style="margin-top:12px">'+kp+'</div>'
+   +'<div class="grid two" style="margin-top:6px"><div><h2>Por origem <small>quanto cada automação engajou</small></h2><div class="wrap"><table class="opt" style="min-width:0"><thead><tr><th class="t">Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+(linhas||'<tr><td class="t" colspan="5">Sem envios no período.</td></tr>')+'</tbody></table></div></div>'
+   +'<div><h2>Por dia <small>envios de push e notas</small></h2><div class="card"><div class="opch" style="height:200px"><canvas id="chGest" role="img" aria-label="Engajamentos por dia"></canvas></div></div></div></div>'
+   +'<h2>Cada envio e o que veio depois <small>vistorias concluídas em Salvador nas 3 h seguintes, contra o esperado</small></h2><div class="wrap"><table class="opt"><thead><tr><th class="t">Quando</th><th class="t">Origem</th><th class="t">Alvo</th><th>Alcançados</th><th>OS abertas na hora</th><th>Vistorias em 3 h</th><th>Esperado</th><th>Leitura</th></tr></thead><tbody>'+(te||'<tr><td class="t" colspan="8">Nenhum envio no período ainda.</td></tr>')+'</tbody></table></div>'
+   +'<h2>OS engajadas <small>as 40 mais recentes do período</small></h2><div class="wrap"><table class="opt"><thead><tr><th class="t">OS</th><th class="t">Bairro</th><th class="t">Chegou</th><th>Push p/ OS</th><th>Push região</th><th>Alcançados</th><th>Notas</th><th class="t">Situação</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td class="t" colspan="9">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div>';
+  var dias=[],d=iv[0],g0=0,fimI=iv[1];if(iv[0]==='2000-01-01'&&prim)d=dia(prim);
+  while(d<=fimI&&g0<95){dias.push(d);d=addDias(d,1);g0++}
+  var pd={},nd={};evp.forEach(function(e){var dd=dia(e[0]);if(e[2]==='p')pd[dd]=(pd[dd]||0)+1;else nd[dd]=(nd[dd]||0)+e[3]});
+  var cv=$('chGest');if(!cv||typeof Chart==='undefined')return;
+  var tx=getComputedStyle(document.documentElement).getPropertyValue('--mut').trim()||'#5E6275',ln=getComputedStyle(document.documentElement).getPropertyValue('--lin').trim()||'#E3E0D9';
+  CHG=new Chart(cv,{type:'bar',data:{labels:dias.map(br),datasets:[{label:'Envios de push',data:dias.map(function(x){return pd[x]||0}),backgroundColor:'#2E6BD9',stack:'s'},{label:'Notas nos chats',data:dias.map(function(x){return nd[x]||0}),backgroundColor:'#CD3844',stack:'s'}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{color:tx,boxWidth:10,boxHeight:10,usePointStyle:true}}},scales:{x:{stacked:true,ticks:{color:tx},grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{color:tx,precision:0},grid:{color:ln}}}}});
+}
 })();
 </script>
 </body>
