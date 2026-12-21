@@ -618,8 +618,9 @@ function engHtml(o){
   if(g[0])h+='<br>Push para esta OS: <b>'+g[0]+(g[0]>1?' envios':' envio')+'</b> · alcançou <b>'+N(g[3])+'</b> wilys';
   if(g[7])h+='<br>Push da região enquanto estava aberta: <b>'+g[7]+(g[7]>1?' envios':' envio')+'</b> · <b>'+N(g[9])+'</b> wilys no total';
   if(g[4])h+='<br>Notas nos chats: <b>'+g[4]+'</b>'+(g[6]!=null?' · wily mais perto a <b>'+String(g[6]).replace('.',',')+' km</b>':'');
-  var te=Math.min(g[1]==null?1e18:g[1],g[5]==null?1e18:g[5],g[8]==null?1e18:g[8]);
-  if(te<1e18){var ap=Math.round((te-o.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':minTxt(ap)+' após a chegada')+'</b>'}
+  if(g[10])h+='<br>Último engajamento: <b>há '+minTxt(Math.max(1,Math.round((Date.now()-g[10])/60000)))+'</b>';
+  var te=Math.min(g[1]==null?1e18:g[1],g[5]==null?1e18:g[5],g[8]==null?1e18:g[8]),ri=MD&&MD.reg_ini;
+  if(ri&&o.c>=ri&&te<1e18){var ap=Math.round((te-o.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':minTxt(ap)+' após a chegada')+'</b>'}
   if(g[7]&&!g[0])h+='<br><span style="opacity:.75">Envio da região: não foi só para esta OS.</span>';
   return h+'</div>';
 }
@@ -711,7 +712,7 @@ var COR={ok:'#1E9E6A',open:'#DE8B3C',canc:'#8A8FA3',perd:'#CD3844'};
 var NOME={ok:'Concluída',open:'Em aberto',canc:'Cancelada',perd:'Perdida'};
 var fmtDia=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
 var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-var TODAS=[],VIS=[],loaded=false,loading=false,MP=null,ML=null,CH=null,CHG=null,USU=null,GESTAO=null;
+var TODAS=[],VIS=[],loaded=false,loading=false,MP=null,ML=null,CH=null,CHG=null,USU=null,GESTAO=null,REGINI=null;
 var st={per:'30',d1:null,d2:null,cid:'',show:{ok:true,open:true,canc:true,perd:true},modo:'pontos',busca:'',sort:{k:'c',dir:-1}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function N(n){return Number(n||0).toLocaleString('pt-BR')}
@@ -746,7 +747,7 @@ function carregar(){
   if(loading)return;loading=true;$('opMsg').innerHTML='<div class="ks">Carregando as OS...</div>';$('gsMsg').innerHTML='<div class="ks">Carregando...</div>';
   fetch(API_OP+'?e='+encodeURIComponent(s.e)+'&t='+encodeURIComponent(s.t)+'&a=dados',{cache:'no-store',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){
     if(!j||!j.rows)throw new Error(j&&j.erro?j.erro:'resposta vazia');
-    USU=j.usuario||null;GESTAO=j.gestao||null;mostrarAbaGs();
+    USU=j.usuario||null;GESTAO=j.gestao||null;REGINI=j.reg_ini||null;mostrarAbaGs();
     TODAS=j.rows.map(function(a){
       var r={id:a[0],os:String(a[1]||''),st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:a[7]||'SEM BAIRRO',ci:a[8]||'',la:a[9],lo:a[10],mot:a[11]||'',eg:a[12]||null};
       r.cat=cat(r);r.dia=dia(r.c);r.t=r.p?Math.max(0,Math.round((r.p-r.c)/60000)):null;r.conc=(r.fim&&r.c)?Math.max(0,Math.round((r.fim-r.c)/60000)):null;return r});
@@ -896,10 +897,11 @@ function blocoEng(r){
   if(g[0])h+='<br>Push para esta OS: <b>'+g[0]+(g[0]>1?' envios':' envio')+'</b> · alcançou <b>'+N(g[3])+'</b> wilys';
   if(g[7])h+='<br>Push da região enquanto estava aberta: <b>'+g[7]+(g[7]>1?' envios':' envio')+'</b> · <b>'+N(g[9])+'</b> wilys no total';
   if(g[4])h+='<br>Notas nos chats: <b>'+g[4]+'</b>'+(g[6]!=null?' · wily mais perto a <b>'+String(g[6]).replace('.',',')+' km</b>':'');
-  var te=teEng(r);
-  if(te!=null){var ap=Math.round((te-r.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':dur(ap)+' após a chegada')+'</b>';
-    if(r.cat==='ok'&&r.fim&&r.fim>=te)h+='<br>Concluída <b>'+dur(Math.round((r.fim-te)/60000))+'</b> após o 1º engajamento';
-    else if(r.cat==='open')h+='<br><span class="sm">Situação: engajada, aguardando um wily pegar.</span>'}
+  if(g[10])h+='<br>Último engajamento: <b>há '+dur(Math.max(1,Math.round((Date.now()-g[10])/60000)))+'</b>';
+  var te=teEng(r),novo=REGINI&&r.c>=REGINI;
+  if(te!=null&&novo){var ap=Math.round((te-r.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':dur(ap)+' após a chegada')+'</b>';
+    if(r.cat==='ok'&&r.fim&&r.fim>=te)h+='<br>Concluída <b>'+dur(Math.round((r.fim-te)/60000))+'</b> após o 1º engajamento'}
+  if(r.cat==='open')h+='<br><span class="sm">Situação: engajada, aguardando um wily pegar.</span>';
   if(g[7]&&!g[0])h+='<br><span class="sm">Envio da região: não foi só para esta OS.</span>';
   return h+'</div>';
 }
@@ -916,7 +918,7 @@ function renderGestao(){
   var nOS=0,nReg=0,alc=0,nNotas=0;
   evp.forEach(function(e){if(e[2]==='p'){if(e[4])nOS++;else nReg++;alc+=e[3]}else nNotas+=e[3]});
   var ab=TODAS.filter(function(r){return r.cat==='open'}),abEng=ab.filter(function(r){return r.eg});
-  var tt=[];TODAS.forEach(function(r){var te=teEng(r);if(r.cat==='ok'&&r.fim&&te!=null&&r.fim>=te)tt.push(Math.round((r.fim-te)/60000))});
+  var tt=[];TODAS.forEach(function(r){var te=teEng(r);if(REGINI&&r.c>=REGINI&&r.cat==='ok'&&r.fim&&te!=null&&r.fim>=te)tt.push(Math.round((r.fim-te)/60000))});
   // efeito nas 3 h seguintes (só envios sem OS e já com 3 h completas)
   var real=0,esp=0,nm=0;
   evp.forEach(function(e){if(e[2]!=='p'||e[4]||e[0]+J>agora)return;real+=concl(e[0],e[0]+J);esp+=esperado(e[0],J);nm++});
@@ -925,7 +927,7 @@ function renderGestao(){
    +k('Wilys alcançados',N(alc),'soma dos envios (o mesmo wily pode contar mais de uma vez)')
    +k('Notas nos chats',N(nNotas),'conversas de wilys na fila que receberam nota')
    +k('OS abertas com engajamento',N(abEng.length)+'<small> de '+N(ab.length)+'</small>',ab.length?pct(abEng.length,ab.length)+'% das abertas agora receberam algum envio':'nenhuma OS aberta agora')
-   +k('Até concluir após o 1º engajamento',tt.length?dur(med(tt)):'—',tt.length?'mediana ('+N(tt.length)+' OS concluídas)':'ainda sem OS concluídas depois de um envio')
+   +k('Até concluir após o 1º engajamento',tt.length?dur(med(tt)):'—',tt.length?'mediana ('+N(tt.length)+' OS concluídas)':'só conta OS que chegaram depois do início do registro; ainda sem nenhuma concluída')
    +k('Vistorias nas 3 h seguintes',nm?N(real)+'<small> vs '+esp.toFixed(1).replace('.',',')+' esperadas</small>':'—',nm?'em '+nm+(nm>1?' envios':' envio')+' já medidos; esperado = média das mesmas 3 h nos 14 dias anteriores':'medindo: precisa de 3 h depois do envio');
   // por origem
   var og={};evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}};if(e[2]==='p'){o.env++;o.alc+=e[3]}else o.nt+=e[3];if(e[4])o.os[e[4]]=1});
@@ -940,7 +942,7 @@ function renderGestao(){
     te+='<tr><td class="t">'+fmtDH.format(new Date(t)).replace(',',' às')+'</td><td class="t">'+(ORIGEM[e[1]]||esc(e[1]))+(e[1]==='tag'||e[1]==='form'||e[1]==='filas'?'':'')+'</td><td class="t">'+alvo+'</td><td class="m">'+N(e[3])+'</td><td class="m">'+abertas+'</td><td class="m">'+(medido?r3:'—')+'</td><td class="m">'+(medido?e3.toFixed(1).replace('.',','):'—')+'</td><td>'+dif+'</td></tr>'});
   // OS engajadas
   var lst=VIS.filter(function(r){return r.eg}).sort(function(a,b){return b.c-a.c}).slice(0,40);
-  var tr=lst.map(function(r){var g=r.eg,t0=teEng(r);var ap=(r.cat==='ok'&&r.fim&&t0!=null&&r.fim>=t0)?dur(Math.round((r.fim-t0)/60000)):'—';
+  var tr=lst.map(function(r){var g=r.eg,t0=teEng(r);var ap=(REGINI&&r.c>=REGINI&&r.cat==='ok'&&r.fim&&t0!=null&&r.fim>=t0)?dur(Math.round((r.fim-t0)/60000)):'—';
     return '<tr><td class="t">'+esc(r.os)+'</td><td class="t">'+esc(bTxt(r.b))+'</td><td class="t">'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</td><td class="m">'+g[0]+'</td><td class="m">'+g[7]+'</td><td class="m">'+N(g[3]+g[9])+'</td><td class="m">'+g[4]+'</td><td class="t">'+NOME[r.cat]+'</td><td class="m">'+ap+'</td></tr>'}).join('');
   var desde=prim?fmtDH.format(new Date(prim)).replace(',',' às'):'—';
   box.innerHTML='<div class="gsh"><h2>Quanto engajamos e o que aconteceu depois <small>Embasa · Salvador</small></h2><p>O registro de Salvador começou em <b>'+desde+'</b>; antes disso não há dados de push e nota. Envio por região ou por tag vale para todas as OS que estavam abertas na hora (e no bairro, quando o pedido tinha bairro). Comparar com o esperado mostra relação, não prova que o envio causou a conclusão: Salvador recebe poucas OS por dia.</p></div>'
