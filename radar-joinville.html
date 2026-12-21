@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22709%20495%20224%20129%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20x2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23E75254%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23EE9838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M%20869.9%20526.5%20C%20869.9%20531.0%20870.8%20535.2%20872.5%20539.0%20C%20870.6%20543.9%20867.1%20548.0%20862.5%20550.5%20L%20846.6%20534.6%20L%20830.7%20518.7%20C%20821.9%20510.0%20807.7%20510.0%20798.9%20518.7%20C%20790.2%20527.5%20790.2%20541.7%20798.9%20550.5%20L%20804.2%20555.8%20C%20802.1%20559.4%20799.0%20562.4%20795.3%20564.3%20L%20750.3%20519.3%20C%20741.5%20510.6%20727.3%20510.6%20718.5%20519.3%20C%20709.8%20528.1%20709.8%20542.3%20718.5%20551.1%20L%20766.1%20598.7%20L%20782.0%20614.6%20C%20790.8%20623.3%20805.0%20623.3%20813.8%20614.6%20C%20822.5%20605.8%20822.5%20591.6%20813.8%20582.8%20L%20809.6%20578.6%20C%20811.5%20574.9%20814.5%20571.8%20818.1%20569.7%20L%20862.4%20614.0%20C%20871.2%20622.7%20885.4%20622.7%20894.2%20614.0%20C%20902.9%20605.2%20902.9%20591.0%20894.2%20582.2%20L%20876.6%20564.6%20C%20879.0%20560.1%20883.1%20556.5%20888%20554.6%20C%20891.9%20556.4%20896.2%20557.4%20900.8%20557.4%20C%20917.8%20557.4%20931.7%20543.6%20931.7%20526.5%20C%20931.7%20509.5%20917.8%20495.6%20900.8%20495.6%20C%20883.7%20495.6%20869.9%20509.5%20869.9%20526.5%20M%20886.8%20526.5%20C%20886.8%20518.8%20893.0%20512.5%20900.8%20512.5%20C%20908.5%20512.5%20914.8%20518.8%20914.8%20526.5%20C%20914.8%20534.2%20908.5%20540.5%20900.8%20540.5%20C%20893.0%20540.5%20886.8%20534.2%20886.8%20526.5%20%22%2F%3E%3C%2Fsvg%3E">
 <title>Radar · Joinville | Wil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,6 +230,8 @@ html[data-theme=dark] .opt th{background:#12205C}
 html[data-theme=dark] .opt td{border-bottom-color:#1A2766}
 html[data-theme=dark] .opi{background:#12205C}
 html[data-theme=dark] .opk .card .bar{background:#1A2766}
+
+.como{font-size:12.5px;color:var(--mut);max-width:84ch;line-height:1.55;margin:2px 0 8px}.como b{color:var(--tx)}.gs-med{color:#B26A00;font-weight:600}
 </style>
 </head>
 <body>
@@ -890,7 +893,8 @@ function tabela(){
 }
 $('opLst').addEventListener('click',function(e){var t=e.target.closest('th.srt');if(!t)return;var k=t.dataset.k;if(st.sort.k===k)st.sort.dir*=-1;else{st.sort.k=k;st.sort.dir=k==='b'?1:-1}tabela()});
 // ===== Engajamento (popup) e aba Gestão =====
-var ORIGEM={form:'Formulário de push',filas:'Monitor de filas',tag:'Pushes por tag (engajamento geral)',comgas:'Comgás automático'};
+var ORIGEM={form:'Formulário de push',filas:'Monitor de filas',tag:'Push por lista',comgas:'Comgás automático',da:'Modo automático',fora:'Fora de área'};
+var ORIGEMD={form:'pedido feito pelo time no formulário',filas:'aviso automático quando a fila está parada',tag:'push para uma lista de wilys',comgas:'automático de OS da Comgás',da:'push automático ao grupo do modo automático',fora:'resposta automática a quem está fora da área'};
 function teEng(r){var g=r.eg;if(!g)return null;var m=Math.min(g[1]==null?1e18:g[1],g[5]==null?1e18:g[5],g[8]==null?1e18:g[8]);return m>=1e18?null:m}
 function blocoEng(r){
   var g=r.eg,h='<div class="peg"><b>Engajamento</b>';
@@ -908,6 +912,7 @@ function blocoEng(r){
 }
 function concl(a,b){var n=0;for(var i=0;i<TODAS.length;i++){var r=TODAS[i];if(r.cat==='ok'&&r.fim!=null&&r.fim>a&&r.fim<=b)n++}return n}
 function esperado(t,J){var s=0,d;for(d=1;d<=14;d++)s+=concl(t-d*864e5,t-d*864e5+J);return s/14}
+(function(){var b=document.getElementById('gsBody');if(!b)return;function tg(ev){var tr=ev.target.closest&&ev.target.closest('tr.sol');if(!tr)return;var d=tr.nextElementSibling;if(d&&d.classList.contains('det')){var ab=d.style.display==='none';d.style.display=ab?'':'none';tr.style.background=ab?'var(--bg,#F5F6FA)':''}}b.addEventListener('click',tg);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){tg(e)}})})();
 function renderGestao(){
   var box=$('gsBody');if(!box)return;
   if(CHG){CHG.destroy();CHG=null}
@@ -923,35 +928,49 @@ function renderGestao(){
   // efeito nas 3 h seguintes (só envios sem OS e já com 3 h completas)
   var real=0,esp=0,nm=0;
   evp.forEach(function(e){if(e[2]!=='p'||e[4]||e[0]+J>agora)return;real+=concl(e[0],e[0]+J);esp+=esperado(e[0],J);nm++});
+  var pend=null;evp.forEach(function(e){if(e[2]==='p'&&!e[4]&&e[0]+J>agora){var f=e[0]+J;if(!pend||f>pend)pend=f}});pend=pend?new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(pend)):null;
   function k(lb,vl,dl){return '<div class="card"><div class="kl">'+lb+'</div><div class="kv">'+vl+'</div><div class="ks">'+dl+'</div></div>'}
-  var kp=k('Envios de push',N(nOS+nReg),nReg+' por região ou tag · '+nOS+' por OS')
-   +k('Wilys alcançados',N(alc),'soma dos envios (o mesmo wily pode contar mais de uma vez)')
-   +k('Notas nos chats',N(nNotas),'conversas de wilys na fila que receberam nota')
-   +k('OS abertas com engajamento',N(abEng.length)+'<small> de '+N(ab.length)+'</small>',ab.length?pct(abEng.length,ab.length)+'% das abertas agora receberam algum envio':'nenhuma OS aberta agora')
-   +k('Até concluir após o 1º engajamento',tt.length?dur(med(tt)):'—',tt.length?'mediana ('+N(tt.length)+' OS concluídas)':'só conta OS que chegaram depois do início do registro; ainda sem nenhuma concluída')
-   +k('Vistorias nas 3 h seguintes',nm?N(real)+'<small> vs '+esp.toFixed(1).replace('.',',')+' esperadas</small>':'—',nm?'em '+nm+(nm>1?' envios':' envio')+' já medidos; esperado = média das mesmas 3 h nos 14 dias anteriores':'medindo: precisa de 3 h depois do envio');
+  var kp=k('Envios de push',N(nOS+nReg),'quantas vezes enviamos push (cada envio conta 1, não importa quantos wilys receberam)')
+   +k('Wilys alcançados',N(alc),'quantos wilys receberam os pushes, somando todos os envios; quem recebeu duas vezes conta duas')
+   +k('Notas nos chats',N(nNotas),'conversas de wilys na fila em que escrevemos uma nota para o operador')
+   +k('OS abertas com engajamento',N(abEng.length)+'<small> de '+N(ab.length)+'</small>',ab.length?pct(abEng.length,ab.length)+'% das OS que estão abertas agora já foram alcançadas por algum envio':'nenhuma OS aberta agora')
+   +k('Até concluir após o 1º engajamento',tt.length?dur(med(tt)):'—',tt.length?'metade das OS concluiu em menos que isso ('+N(tt.length)+' OS concluídas)':'tempo entre o 1º envio e a conclusão da vistoria. Só conta OS que chegaram depois do início do registro; ainda sem nenhuma concluída')
+   +k('Vistorias nas 3 h seguintes',nm?N(real)+'<small> vs '+esp.toFixed(1).replace('.',',')+' esperadas</small>':'medindo',nm?'em '+nm+(nm>1?' envios':' envio')+' já medidos; esperado = média das mesmas 3 h nos 14 dias anteriores':(pend?'a janela de 3 h do último envio fecha às '+pend+'; antes disso não dá para dizer se funcionou':'ainda sem envio com 3 h completas'));
   // por origem
   var og={};evp.forEach(function(e){var o=og[e[1]]=og[e[1]]||{env:0,alc:0,nt:0,os:{}};if(e[2]==='p'){o.env++;o.alc+=e[3]}else o.nt+=e[3];if(e[4])o.os[e[4]]=1});
-  var linhas=Object.keys(ORIGEM).filter(function(o){return og[o]}).map(function(o){var x=og[o];return '<tr><td class="t"><b>'+ORIGEM[o]+'</b></td><td class="m">'+x.env+'</td><td class="m">'+N(x.alc)+'</td><td class="m">'+x.nt+'</td><td class="m">'+Object.keys(x.os).length+'</td></tr>'}).join('');
-  // por envio
-  var env=evp.filter(function(e){return e[2]==='p'}).sort(function(a,b){return b[0]-a[0]}).slice(0,40);
-  var te='';env.forEach(function(e){
-    var t=e[0],alvo=e[4]?'OS '+esc(e[4]):(e[7]?esc(bTxt(e[7])):(e[1]==='tag'?'Joinville (wilys da lista em Joinville)':esc(e[6]||'Joinville')));
-    var abertas=e[4]?'—':N(TODAS.filter(function(r){return r.cat!=='canc'&&r.c<=t&&(r.fim==null||r.fim>=t)}).length);
-    var medido=t+J<=agora,r3=medido?concl(t,t+J):null,e3=medido?esperado(t,J):null;
-    var dif=!medido?'medindo…':(r3>e3+0.5?'<span class="gs-up">acima</span>':(r3<e3-0.5?'<span class="gs-dn">abaixo</span>':'igual'));
-    te+='<tr><td class="t">'+fmtDH.format(new Date(t)).replace(',',' às')+'</td><td class="t">'+(ORIGEM[e[1]]||esc(e[1]))+(e[1]==='tag'||e[1]==='form'||e[1]==='filas'?'':'')+'</td><td class="t">'+alvo+'</td><td class="m">'+N(e[3])+'</td><td class="m">'+abertas+'</td><td class="m">'+(medido?r3:'—')+'</td><td class="m">'+(medido?e3.toFixed(1).replace('.',','):'—')+'</td><td>'+dif+'</td></tr>'});
-  // OS engajadas
-  var lst=VIS.filter(function(r){return r.eg}).sort(function(a,b){return b.c-a.c}).slice(0,40);
-  var tr=lst.map(function(r){var g=r.eg,t0=teEng(r);var ap=(REGINI&&r.c>=REGINI&&r.cat==='ok'&&r.fim&&t0!=null&&r.fim>=t0)?dur(Math.round((r.fim-t0)/60000)):'—';
-    return '<tr><td class="t">'+esc(r.os)+'</td><td class="t">'+esc(bTxt(r.b))+'</td><td class="t">'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</td><td class="m">'+g[0]+'</td><td class="m">'+g[7]+'</td><td class="m">'+N(g[3]+g[9])+'</td><td class="m">'+g[4]+'</td><td class="t">'+NOME[r.cat]+'</td><td class="m">'+ap+'</td></tr>'}).join('');
+  var linhas=Object.keys(ORIGEM).filter(function(o){return og[o]}).map(function(o){var x=og[o];return '<tr><td class="t"><b>'+ORIGEM[o]+'</b><br><small>'+(ORIGEMD[o]||'')+'</small></td><td class="m">'+x.env+'</td><td class="m">'+N(x.alc)+'</td><td class="m">'+x.nt+'</td><td class="m">'+Object.keys(x.os).length+'</td></tr>'}).join('');
+  // solicitações de engajamento (um envio = uma linha; clique abre o detalhe)
+  var nbx=function(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^\s*\d+\s*-\s*/,'').trim()};
+  var gr={};evp.forEach(function(e){var kk=e[1]+'|'+(e[6]||'')+'|'+(e[7]||'')+'|'+(e[4]||'')+'|'+Math.floor(e[0]/600000);var o=gr[kk]=gr[kk]||{t:e[0],o:e[1],b:e[6],bi:e[7],os:e[4],alc:0,nt:0,np:0};if(e[2]==='p'){o.alc+=e[3];o.np++}else o.nt+=e[3];o.t=Math.min(o.t,e[0])});
+  var SOL=Object.keys(gr).map(function(k){return gr[k]}).sort(function(a,b){return b.t-a.t}).slice(0,40);
+  var hm=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+  var te='';
+  SOL.forEach(function(x,ix){
+    var t=x.t,alvo=x.os?'OS '+esc(x.os):(x.bi?'Bairro '+esc(bTxt(x.bi)):(x.o==='tag'?'Lista de wilys':(x.b?esc(bTxt(x.b)):'Região toda')));
+    var cob=TODAS.filter(function(r){return r.cat!=='canc'&&(x.os?String(r.os)===String(x.os):(r.c<=t&&(r.fim==null||r.fim>=t)&&(!x.bi||nbx(r.b)===nbx(x.bi))))});
+    var conc=cob.filter(function(r){return r.cat==='ok'&&r.fim!=null&&r.fim>=t});
+    var aindaAb=cob.filter(function(r){return r.cat==='open'});
+    var tmp=conc.map(function(r){return Math.round((r.fim-t)/60000)});
+    var fecha=t+J,medido=fecha<=agora,r3=concl(t,fecha),e3=esperado(t,J);
+    var leitura=!medido?'<span class="gs-med">medindo · fecha às '+hm.format(new Date(fecha))+'</span>':(r3>e3+0.5?'<span class="gs-up">acima do esperado</span>':(r3<e3-0.5?'<span class="gs-dn">abaixo do esperado</span>':'igual ao esperado'));
+    te+='<tr class="sol" data-i="'+ix+'" tabindex="0" style="cursor:pointer"><td class="t"><b>'+fmtDH.format(new Date(t)).replace(',',' às')+'</b></td><td class="t">'+(ORIGEM[x.o]||esc(x.o))+'</td><td class="t">'+alvo+'</td><td class="m">'+(x.np?N(x.alc):'—')+'</td><td class="m">'+(x.nt?'sim ('+x.nt+')':'não')+'</td><td class="m">'+N(cob.length)+'</td><td class="m">'+(medido?r3:'—')+' <small>de '+(medido?e3.toFixed(1).replace('.',','):'—')+'</small></td><td>'+leitura+'</td></tr>'
+     +'<tr class="det" style="display:none"><td colspan="8" style="background:var(--bg,#F5F6FA);padding:12px 14px"><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));font-size:13px;line-height:1.5">'
+     +'<div><b>Enviado às</b><br>'+fmtDH.format(new Date(t)).replace(',',' às')+'</div>'
+     +'<div><b>O que foi</b><br>'+(ORIGEM[x.o]||esc(x.o))+(ORIGEMD[x.o]?' <small>('+ORIGEMD[x.o]+')</small>':'')+'</div>'
+     +'<div><b>Para quem</b><br>'+(x.np?N(x.alc)+' wilys alcançados':'sem push (só nota)')+'</div>'
+     +'<div><b>Nota escrita no chat?</b><br>'+(x.nt?'Sim, '+x.nt+(x.nt>1?' notas':' nota'):'Não')+'</div>'
+     +'<div><b>OS abertas na hora do envio</b><br>'+N(cob.length)+(x.bi?' no bairro':'')+'</div>'
+     +'<div><b>Situação agora dessas OS</b><br>'+N(conc.length)+' concluídas · '+N(aindaAb.length)+' ainda abertas'+(tmp.length?'<br><small>1ª concluída '+dur(Math.min.apply(null,tmp))+' após o envio; mediana '+dur(med(tmp))+'</small>':'')+'</div>'
+     +'<div><b>Vistorias nas 3 h seguintes</b><br>'+(medido?r3+' (esperado '+e3.toFixed(1).replace('.',',')+')':'medindo, a janela fecha às '+hm.format(new Date(fecha)))+'</div></div>'
+     +(cob.length?'<div style="margin-top:10px;font-size:12px"><b>OS que estavam abertas</b> <small>(até 12; "chegou às" é a hora em que a OS entrou, não a do envio)</small><div style="overflow-x:auto"><table class="opt" style="min-width:0;margin-top:6px"><thead><tr><th class="t">OS</th><th class="t">Bairro</th><th class="t">OS chegou às</th><th class="t">Situação agora</th><th>Concluída após o envio</th></tr></thead><tbody>'+cob.slice(0,12).map(function(r){return '<tr><td class="t">'+esc(r.os)+'</td><td class="t">'+esc(bTxt(r.b))+'</td><td class="t">'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</td><td class="t">'+NOME[r.cat]+'</td><td class="m">'+((r.cat==='ok'&&r.fim!=null&&r.fim>=t)?dur(Math.round((r.fim-t)/60000)):'—')+'</td></tr>'}).join('')+'</tbody></table></div></div>':'')
+     +'</td></tr>';
+  });
   var desde=prim?fmtDH.format(new Date(prim)).replace(',',' às'):'—';
   box.innerHTML='<div class="gsh"><h2>Quanto engajamos e o que aconteceu depois <small>Águas de Joinville</small></h2><p>O registro de Joinville começou em <b>'+desde+'</b>; antes disso não há dados de push e nota. Envio por região ou por tag vale para todas as OS que estavam abertas na hora (e no bairro, quando o pedido tinha bairro). Comparar com o esperado mostra relação, não prova que o envio causou a conclusão: no mesmo dia acontecem outras coisas que também mexem na fila.</p></div>'
    +'<div class="grid kp opk" style="margin-top:12px">'+kp+'</div>'
-   +'<div class="grid two" style="margin-top:6px"><div><h2>Por origem <small>quanto cada automação engajou</small></h2><div class="wrap"><table class="opt" style="min-width:0"><thead><tr><th class="t">Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+(linhas||'<tr><td class="t" colspan="5">Sem envios no período.</td></tr>')+'</tbody></table></div></div>'
-   +'<div><h2>Por dia <small>envios de push e notas</small></h2><div class="card"><div class="opch" style="height:200px"><canvas id="chGest" role="img" aria-label="Engajamentos por dia"></canvas></div></div></div></div>'
-   +'<h2>Cada envio e o que veio depois <small>vistorias concluídas em Joinville nas 3 h seguintes, contra o esperado</small></h2><div class="wrap"><table class="opt"><thead><tr><th class="t">Quando</th><th class="t">Origem</th><th class="t">Alvo</th><th>Alcançados</th><th>OS abertas na hora</th><th>Vistorias em 3 h</th><th>Esperado</th><th>Leitura</th></tr></thead><tbody>'+(te||'<tr><td class="t" colspan="8">Nenhum envio no período ainda.</td></tr>')+'</tbody></table></div>'
-   +'<h2>OS engajadas <small>as 40 mais recentes do período</small></h2><div class="wrap"><table class="opt"><thead><tr><th class="t">OS</th><th class="t">Bairro</th><th class="t">Chegou</th><th>Push p/ OS</th><th>Push região</th><th>Alcançados</th><th>Notas</th><th class="t">Situação</th><th>Após 1º engajamento</th></tr></thead><tbody>'+(tr||'<tr><td class="t" colspan="9">Nenhuma OS engajada no período ainda.</td></tr>')+'</tbody></table></div>';
+   +'<div class="grid two" style="margin-top:6px"><div><h2>Por origem <small>de onde veio cada envio</small></h2><p class="como">Como ler: cada linha é um tipo de envio. <b>Envios</b> = quantas vezes aconteceu; <b>Alcançados</b> = wilys que receberam; <b>Notas</b> = conversas com nota; <b>OS</b> = OS que receberam envio feito só para elas.</p><div class="wrap"><table class="opt" style="min-width:0"><thead><tr><th class="t">Origem</th><th>Envios</th><th>Alcançados</th><th>Notas</th><th>OS</th></tr></thead><tbody>'+(linhas||'<tr><td class="t" colspan="5">Sem envios no período.</td></tr>')+'</tbody></table></div></div>'
+   +'<div><h2>Por dia <small>envios de push e notas</small></h2><p class="como">Como ler: cada barra é um dia. Azul = pushes enviados; vermelho = notas escritas nos chats.</p><div class="card"><div class="opch" style="height:200px"><canvas id="chGest" role="img" aria-label="Engajamentos por dia"></canvas></div></div></div></div>'
+   +'<h2>Solicitações de engajamento e o que veio depois <small>clique numa linha para ver o detalhe</small></h2><p class="como">Como ler: cada linha é <b>um envio</b> (um pedido do time, um aviso da fila ou um push para lista). <b>Enviado às</b> = hora do envio. <b>OS abertas na hora</b> = quantas OS esperavam vistoria quando enviamos. <b>Vistorias em 3 h</b> = quantas foram concluídas nas 3 horas seguintes, e embaixo o que costuma acontecer nas mesmas 3 horas dos 14 dias anteriores. <b>Leitura</b> diz se ficou acima, igual ou abaixo disso; enquanto as 3 horas não fecham, aparece <b>medindo</b>. Clique na linha para ver o detalhe.</p><div class="wrap"><table class="opt" id="solT"><thead><tr><th class="t">Enviado às</th><th class="t">Tipo</th><th class="t">Alvo</th><th>Wilys alcançados</th><th>Nota no chat</th><th>OS abertas na hora</th><th>Vistorias em 3 h</th><th>Leitura</th></tr></thead><tbody>'+(te||'<tr><td class="t" colspan="8">Nenhuma solicitação no período ainda.</td></tr>')+'</tbody></table></div>';
   var dias=[],d=iv[0],g0=0,fimI=iv[1];if(iv[0]==='2000-01-01'&&prim)d=dia(prim);
   while(d<=fimI&&g0<95){dias.push(d);d=addDias(d,1);g0++}
   var pd={},nd={};evp.forEach(function(e){var dd=dia(e[0]);if(e[2]==='p')pd[dd]=(pd[dd]||0)+1;else nd[dd]=(nd[dd]||0)+e[3]});
