@@ -612,6 +612,17 @@ function diagRender(keep){
   $('dgCritTxt').textContent=gt?(pc1(gc,gt)+'% das vistorias do período tiveram diagnóstico crítico (vazamento, afundamento ou risco de acidente).'):'';
   $('dgCrit').innerHTML=arr.length?'<thead><tr><th>Bairro</th><th>Críticos</th><th>Vistorias</th><th>% críticos</th></tr></thead><tbody>'+arr.map(function(o){return '<tr><td><b>'+esc(bairroTxt(o.b))+'</b></td><td class="m hot">'+N(o.c)+'</td><td class="m">'+N(o.t)+'</td><td class="m">'+pc1(o.c,o.t)+'%</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="ks">Nenhum diagnóstico crítico neste período.</td></tr></tbody>';
 }
+function engHtml(o){
+  var g=o.eg,h='<div class="pm"><b>Engajamento</b>';
+  if(!g)return h+'<br>Nenhum push registrado para esta OS (o registro de Salvador começou em 21/12/2026).</div>';
+  if(g[0])h+='<br>Push para esta OS: <b>'+g[0]+(g[0]>1?' envios':' envio')+'</b> · alcançou <b>'+N(g[3])+'</b> wilys';
+  if(g[7])h+='<br>Push da região enquanto estava aberta: <b>'+g[7]+(g[7]>1?' envios':' envio')+'</b> · <b>'+N(g[9])+'</b> wilys no total';
+  if(g[4])h+='<br>Notas nos chats: <b>'+g[4]+'</b>'+(g[6]!=null?' · wily mais perto a <b>'+String(g[6]).replace('.',',')+' km</b>':'');
+  var te=Math.min(g[1]==null?1e18:g[1],g[5]==null?1e18:g[5],g[8]==null?1e18:g[8]);
+  if(te<1e18){var ap=Math.round((te-o.c)/60000);h+='<br>1º engajamento: <b>'+(ap<=0?'junto com a chegada':minTxt(ap)+' após a chegada')+'</b>'}
+  if(g[7]&&!g[0])h+='<br><span style="opacity:.75">Envio da região: não foi só para esta OS.</span>';
+  return h+'</div>';
+}
 function mapaRender(){
   var A=MD.abertas.slice().sort(function(a,b){return a.c-b.c});
   var n=A.length,soma=0,velhas=0,ab={};
@@ -642,7 +653,7 @@ function mapaRender(){
     A.forEach(function(o){
       if(!isFinite(o.la)||!isFinite(o.lo))return;
       var dt=new Date(o.c).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
-      var pop='<b>OS '+esc(o.n)+'</b><br>'+esc(bairroTxt(o.b))+'<br>Aberta há <b>'+idadeTxt(o.c)+'</b> ('+dt+')<br>Status: '+(o.s==='aberta'?'aberta':'em atendimento')+'<div class="pm">Engajamento: ainda sem registro em Salvador</div>';
+      var pop='<b>OS '+esc(o.n)+'</b><br>'+esc(bairroTxt(o.b))+'<br>Aberta há <b>'+idadeTxt(o.c)+'</b> ('+dt+')<br>Status: '+(o.s==='aberta'?'aberta':'em atendimento')+engHtml(o);
       L.circleMarker([o.la,o.lo],{radius:9,color:'#fff',weight:2,fillColor:corIdade(o.c),fillOpacity:.95}).bindPopup(pop).addTo(ML);
       pts.push([o.la,o.lo]);
     });
