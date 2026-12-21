@@ -377,8 +377,8 @@ function abrir(j){D=j;$('login').style.display='none';$('app').style.display='bl
   render();clearInterval(tmr);tmr=setInterval(function(){$('bref').click()},300000)}
 
 // ---- classificação ----
-var TIPO={comgas:'Comgás automático (SP)',form:'Formulário de push',filas:'Monitor de filas',tag:'Push por tag (lista)',da:'Modo automático (DA)',fora:'Fora de área (resposta no chat)'};
-var TIPOD={comgas:'push e nota automáticos para wilys perto de cada OS da Comgás',form:'pedido feito pela operação no formulário',filas:'aviso automático quando a fila de uma região está parada',tag:'push para uma lista de wilys (por tag)',da:'push de engajamento do modo automático (dispatch automático), nos horários fixos',fora:'não é push: responde o wily no chat quando ele está fora da área'};
+var TIPO={comgas:'Comgás automático (SP)',form:'Formulário de push',filas:'Monitor de filas',tag:'Push por campanha',da:'Modo automático (DA)',fora:'Fora de área (resposta no chat)'};
+var TIPOD={comgas:'push e nota automáticos para wilys perto de cada OS da Comgás',form:'pedido feito pela operação no formulário',filas:'aviso automático quando a fila de uma região está parada',tag:'push de campanha para uma lista de wilys (por tag)',da:'push de engajamento do modo automático (dispatch automático), nos horários fixos',fora:'não é push: responde o wily no chat quando ele está fora da área'};
 var COR={comgas:'#1B8FD0',form:'#DE8B3C',filas:'#1E9E6A',tag:'#8C4FD0',da:'#CD3844',fora:'#5C6784'};
 function cliente(e){ // e=[t,o,k,n,os,q,b,cl,ci,bi,r]
   var cl=e[7],b=String(e[6]||'');
@@ -453,35 +453,35 @@ function render(){
 
 var AUT=[
  {o:'filas',t:'Monitor de filas',l:'Chama os wilys de uma região quando a fila de atendimento está vazia ou quase vazia e há vistorias abertas.',
-  q:'Uma região (Metropolitana, Centro ou Litoral). Vai para os wilys ativos daquele time.',
-  w:'Em dia útil, a cada 10 minutos, das 7h até por volta de 16h50. Aos sábados, das 7h às 15h15.',
-  r:'Só dispara se a fila tem poucos wilys e a região tem pelo menos 10 vistorias abertas. Limite de pushes por dia por time e pausa de 30 minutos entre eles. Não age em Joinville, Niterói e Salvador aos sábados. O grupo do modo automático fica de fora.',
+  q:'Uma região: Metropolitana, Centro ou Litoral. Vai para os wilys ativos daquele time.',
+  w:'Em dia útil, a cada 5 minutos, das 6h45 até por volta de 16h50. Aos sábados, das 7h às 15h15.',
+  r:'Só dispara se a fila tem poucos wilys e a região tem pelo menos 10 vistorias abertas. Há limite de pushes por dia por time e pausa de 30 minutos entre eles. Aos sábados não atua em Joinville nem em Salvador. O grupo do modo automático fica de fora.',
   m:'"Há vistorias abertas perto de você. Ligue a localização e entre na fila pelo chat para receber."',
-  v:'Antes das 8h sai sozinho. Depois, sai só quando o Paulo aprova um cartão no Teams. Aos sábados sai sozinho.',n:'Não cita bônus. Não informa o polo: o aviso vai para o time inteiro.'},
+  v:'Aprovação automática, em qualquer horário. O CS acompanha pelos avisos de envio no Teams.',n:''},
  {o:'comgas',t:'Comgás automático',l:'Cada OS nova da Comgás vira um push para os wilys que estão por perto, e uma nota nas conversas abertas deles.',
   q:'Wilys ativos num raio de 6 km da OS; se ninguém pega, amplia para 12 km.',
-  w:'Roda a cada 5 minutos, das 8h às 17h, de segunda a sábado. O primeiro push sai quando a OS está aberta há mais de 5 minutos.',
-  r:'Repete a cada 30 minutos, no máximo 3 pushes por OS, e para depois de 2 horas. Cada wily recebe no máximo 1 push a cada 20 minutos e 3 por dia, e cada rodada tem teto de 250 destinatários.',
+  w:'Em dia útil, a cada 5 minutos, das 7h às 17h30. Aos sábados, se aparecer OS, das 7h às 15h30. O primeiro push sai quando a OS está aberta há mais de 5 minutos.',
+  r:'Repete a cada 20 minutos, no máximo 8 pushes por OS, e para depois de 2 horas. Cada wily recebe no máximo 1 push a cada 20 minutos. Não há limite de pushes por dia nem teto de destinatários por rodada.',
   m:'"🚨 Vistoria emergencial. Vistoria emergencial em [bairro]. Ligue a localização e busque no app."',
-  v:'Sai sozinho. Avisa no Teams quando envia e quando há OS parada.',n:'Sem bônus. O time (Metropolitana ou Centro) é estimado pelo local da OS.'},
+  v:'Aprovação automática. O CS monitora ao longo do dia pelos avisos no Teams (envio e OS parada).',n:'Sem bônus. O time (Metropolitana ou Centro) é estimado pelo local da OS.'},
  {o:'form',t:'Formulário de push',l:'A operação pede um push para uma situação específica: emergencial, região prioritária ou engajamento.',
   q:'Os wilys candidatos da região, do bairro ou do polo informado no pedido.',
   w:'Na hora em que o pedido é enviado. É o único que pode sair fora do horário das filas.',
-  r:'O fluxo analisa o pedido contra o que acontece na região antes de enviar. Só pedidos considerados bons seguem; os demais voltam com o motivo.',
+  r:'Só pedidos considerados legítimos seguem; os demais voltam com o motivo. Tudo é analisado pelo CS.',
   m:'Texto montado com o bairro ou o polo do pedido. Quando há wilys em conversa, também vai uma nota para o operador.',
-  v:'Em dia útil, passa por aprovação. Aos sábados, pedidos bons saem sozinhos.',n:'É o único que guarda o polo, por isso a tabela "Sabesp por polo" vem daqui.'},
- {o:'tag',t:'Push por tag (lista)',l:'Push de campanha para uma lista fixa de wilys, definida por uma tag no CleverTap.',
+  v:'Aprovação automática em qualquer dia, para pedidos legítimos.',n:'É o único que guarda o polo, por isso a tabela "Sabesp por polo" vem daqui.'},
+ {o:'tag',t:'Push por campanha',l:'Push de campanha para uma lista fixa de wilys, definida por uma tag no CleverTap.',
   q:'Quem tem a tag da campanha, por exemplo todos os wilys de uma região ou de um nível.',
   w:'No horário agendado para cada campanha (por exemplo, 7h30).',
   r:'Cada campanha define seu público, texto e horário. Não tem regra automática de demanda.',
   m:'Texto da campanha, com meta, bônus e prazo quando houver.',
   v:'Agendado antes por quem montou a campanha.',n:'Desde 21/12 passou a ser registrado no radar. Antes disso não há registro.'},
- {o:'da',t:'Modo automático (DA)',l:'Convida os wilys do modo automático a fazer vistorias nos horários em que há demanda parada.',
-  q:'Wilys do grupo "DA centro" (modo automático, polos do Centro). Eles não entram na fila: tocam em Iniciar no app.',
-  w:'Dias úteis às 11h30 e às 14h30. Aos sábados, de hora em hora das 7h às 14h.',
-  r:'Consulta a demanda aberta antes de decidir. Se não há demanda, não envia e avisa no Teams.',
+ {o:'da',t:'Modo automático (DA)',l:'Convida os wilys do modo automático a fazer vistorias quando há demanda parada nos polos do Centro.',
+  q:'Wilys com a tag "DA Centro" (modo automático). Eles não entram na fila: tocam em Iniciar no app. A lista vai ser atualizada com o tempo.',
+  w:'Dias úteis: de hora em hora às 7h, 8h, 9h e 10h, depois às 11h30, 12h30 e assim até 16h30. Aos sábados, de hora em hora das 7h às 15h.',
+  r:'Só envia se houver pelo menos 10 vistorias abertas nos polos do Centro. Sem demanda, não envia e avisa no Teams.',
   m:'Fala do modo automático e de abrir o app, nunca de fila.',
-  v:'Sai sozinho.',n:'O tamanho do grupo não é informado no registro, por isso os alcançados aparecem como 0.'},
+  v:'Aprovação automática.',n:'O radar não sabe quantos wilys estão na tag, por isso os alcançados aparecem como 0. Na prática, o público é toda a lista com a tag DA Centro.'},
  {o:'fora',t:'Fora de área (resposta no chat)',l:'Responde o wily que chama no chat de uma região onde a Wil ainda não atua.',
   q:'Wilys que abrem conversa estando fora das áreas atendidas.',
   w:'Roda a cada minuto, o dia todo.',
@@ -492,8 +492,9 @@ var AUT=[
 function rAut(){
   var h='<p class="autop">Cada linha do radar vem de uma destas automações. Aqui está o que cada uma faz, para quem e quando. Os números dos envios, na aba Envios, contam só o que foi mesmo disparado.</p><div class="au">';
   AUT.forEach(function(a){h+='<div class="card" style="--c:'+(COR[a.o]||'#888')+'"><h3>'+esc(a.t)+'</h3><p class="lead">'+esc(a.l)+'</p><dl>'
-   +'<div><dt>Para quem</dt><dd>'+esc(a.q)+'</dd></div><div><dt>Quando roda</dt><dd>'+esc(a.w)+'</dd></div><div><dt>Regras e limites</dt><dd>'+esc(a.r)+'</dd></div><div><dt>O que o wily recebe</dt><dd>'+esc(a.m)+'</dd></div><div><dt>Aprovação</dt><dd>'+esc(a.v)+'</dd></div></dl><p class="nao">'+esc(a.n)+'</p></div>'});
-  $('vAut').innerHTML=h+'</div>';
+   +'<div><dt>Para quem</dt><dd>'+esc(a.q)+'</dd></div><div><dt>Quando roda</dt><dd>'+esc(a.w)+'</dd></div><div><dt>Regras e limites</dt><dd>'+esc(a.r)+'</dd></div><div><dt>O que o wily recebe</dt><dd>'+esc(a.m)+'</dd></div><div><dt>Aprovação</dt><dd>'+esc(a.v)+'</dd></div></dl>'+(a.n?'<p class="nao">'+esc(a.n)+'</p>':'')+'</div>'});
+  h+='</div><div class="card" style="margin-top:12px;border-left:5px solid #0D1B5E"><h3 style="margin:0 0 4px;font-size:16px">Coordenação entre automações</h3><p class="lead" style="font-size:13.5px;line-height:1.45;margin:0 0 6px">Hoje existe um registro único de pushes por wily, e só a Comgás automático consulta esse registro antes de enviar. Ele impede que o mesmo wily receba dois pushes da Comgás em menos de 20 minutos.</p><p class="nao" style="margin:0">As demais automações enviam para um grupo inteiro (time, tag ou lista), sem saber quem são os wilys. Por isso ainda não conseguem evitar que um mesmo wily receba dois avisos de automações diferentes no mesmo minuto. A coordenação entre todas está em estudo.</p></div>';
+  $('vAut').innerHTML=h;
 }
 $('tabs').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;VIEW=b.dataset.v;
   Array.prototype.forEach.call($('tabs').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
