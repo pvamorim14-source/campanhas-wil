@@ -233,6 +233,9 @@ html[data-theme=dark] .opk .card .bar{background:#1A2766}
 .como{font-size:12.5px;color:var(--mut);max-width:84ch;line-height:1.55;margin:2px 0 8px}.como b{color:var(--tx)}.gs-med{color:#B26A00;font-weight:600}
 .kpi .vl,.kpis .kpi .vl{line-height:1.2;overflow-wrap:anywhere}.kpi .dl,.kpi .lb{line-height:1.4}.kpi{min-width:0}.kpi .vl small{white-space:normal}
 
+.td{display:block;font-size:11.5px;color:var(--mut);font-weight:500;line-height:1.35;margin-top:2px}
+.opf input[type=date]{padding:7px 9px;border:1.5px solid var(--lin);border-radius:9px;font:inherit;font-size:13px;background:#fff;color:var(--tx)}
+html[data-theme=dark] .opf input[type=date]{background:#12205C;color:var(--tx);border-color:var(--lin)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .tabs button{border:1px solid var(--lin);background:var(--card);color:var(--mut);padding:9px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -295,12 +298,14 @@ html[data-theme=dark] .tabs button.on{background:var(--navy)}
     <section id="vEnv">
       <div class="card opf"><span class="kl">Período</span>
         <div class="seg" id="per"><button type="button" data-d="1">Hoje</button><button type="button" data-d="7">7 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="100">100 dias</button></div>
+        <span class="kl" style="margin-left:6px">de</span><input type="date" id="d1"><span class="kl">até</span><input type="date" id="d2">
+        <span class="kl" style="margin-left:8px">Time</span><select id="ftime"><option value="todos">Todos</option><option>Metropolitana</option><option>Centro</option><option>Litoral</option><option>Sem time registrado</option></select>
       </div>
       <div id="body"></div>
     </section>
     <section id="vJor" hidden>
       <div class="card opf"><span class="kl">Cadastrados nos últimos</span>
-        <div class="seg" id="jper"><button type="button" data-d="7">7 dias</button><button type="button" data-d="14">14 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="60">60 dias</button></div>
+        <div class="seg" id="jper"><button type="button" data-d="7">7 dias</button><button type="button" data-d="14">14 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="100">100 dias</button><button type="button" data-d="60">60 dias</button></div>
         <span class="kl" style="margin-left:8px">Cidade</span>
         <select id="jcid"><option value="-1">Todas</option><option value="1">Salvador</option><option value="2">Joinville</option><option value="3">Grande São Paulo</option><option value="4">Niterói e Rio</option><option value="5">Outras cidades</option><option value="0">Sem localização no app</option></select>
       </div>
@@ -315,7 +320,7 @@ html[data-theme=dark] .tabs button.on{background:var(--navy)}
 (function(){
 var API='https://automacoes.anxparticipacoes.com.br/webhook/radar-engajamento', SLUG='engajamento';
 var $=function(i){return document.getElementById(i)};
-var D=null,sess=null,tmr=null,DIAS=30,CH=null,JD=null,JDIAS=30,JCID=-1,JCH=null,VIEW='env',JAPI='https://automacoes.anxparticipacoes.com.br/webhook/radar-jornada';
+var D=null,sess=null,tmr=null,DIAS=100,CH=null,RINI=null,RFIM=null,PRES=30,TIME='todos',JD=null,JDIAS=30,JCID=-1,JCH=null,VIEW='env',JAPI='https://automacoes.anxparticipacoes.com.br/webhook/radar-jornada';
 function N(n){return Number(n||0).toLocaleString('pt-BR')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sget(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
@@ -350,10 +355,15 @@ $('btema').onclick=function(){tema(document.documentElement.getAttribute('data-t
 $('bref').onclick=async function(){this.disabled=true;this.textContent='Atualizando...';
   try{var j=await entrar(sess.e,sess.t,false);abrir(j)}catch(x){$('msg').innerHTML='<div class="err">Não consegui atualizar agora. Tente de novo.</div>'}
   this.disabled=false;this.textContent='Atualizar'};
-$('per').onclick=async function(ev){var b=ev.target.closest('button');if(!b||!sess)return;DIAS=Number(b.dataset.d);
-  Array.prototype.forEach.call($('per').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
-  $('body').innerHTML='<div class="card"><div class="ks">Carregando…</div></div>';
-  try{abrir(await entrar(sess.e,sess.t,false))}catch(x){$('msg').innerHTML='<div class="err">Não consegui carregar esse período.</div>'}};
+function hoje(){return dia(Date.now())}
+function addd(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function faixa(){if(RINI&&RFIM)return [RINI,RFIM];var h=hoje();return [addd(h,-(PRES-1)),h]}
+$('per').onclick=function(ev){var b=ev.target.closest('button');if(!b)return;PRES=Number(b.dataset.d);RINI=RFIM=null;$('d1').value='';$('d2').value='';
+  Array.prototype.forEach.call($('per').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});if(D)render()};
+function datas(){var a=$('d1').value,b=$('d2').value;if(!a&&!b)return;var h=hoje();RINI=a||b;RFIM=b||h;if(RINI>RFIM){var t=RINI;RINI=RFIM;RFIM=t}
+  Array.prototype.forEach.call($('per').querySelectorAll('button'),function(x){x.classList.remove('on')});if(D)render()}
+$('d1').onchange=datas;$('d2').onchange=datas;
+$('ftime').onchange=function(){TIME=this.value;if(D)render()};
 function abrir(j){D=j;$('login').style.display='none';$('app').style.display='block';$('msg').innerHTML='';
   var g=new Date(j.gerado_em);
   $('upd').textContent='Atualizado às '+g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})+' de '+g.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'});
@@ -361,6 +371,7 @@ function abrir(j){D=j;$('login').style.display='none';$('app').style.display='bl
 
 // ---- classificação ----
 var TIPO={comgas:'Comgás automático (SP)',form:'Formulário de push',filas:'Monitor de filas',tag:'Push por tag (lista)',da:'Modo automático (DA)',fora:'Fora de área (resposta no chat)'};
+var TIPOD={comgas:'push e nota automáticos para wilys perto de cada OS da Comgás',form:'pedido feito pela operação no formulário',filas:'aviso automático quando a fila de uma região está parada',tag:'push para uma lista de wilys (por tag)',da:'push de engajamento do modo automático (dispatch automático), nos horários fixos',fora:'não é push: responde o wily no chat quando ele está fora da área'};
 var COR={comgas:'#1B8FD0',form:'#DE8B3C',filas:'#1E9E6A',tag:'#8C4FD0',da:'#CD3844',fora:'#5C6784'};
 function cliente(e){ // e=[t,o,k,n,os,q,b,cl,ci,bi,r]
   var cl=e[7],b=String(e[6]||'');
@@ -371,12 +382,17 @@ function cliente(e){ // e=[t,o,k,n,os,q,b,cl,ci,bi,r]
   if(/joinville/i.test(b))return 'Joinville';
   return 'Sem cliente definido';
 }
+function timeDe(e){var b=String(e[6]||'');
+  if(/^(Litoral|Metropolitana|Centro)$/.test(b))return b;
+  if(/^DA centro/i.test(b))return 'Centro';
+  return 'Sem time registrado'}
 function dia(t){return new Date(t-3*36e5).toISOString().slice(0,10)}
 var fmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
 function render(){
-  var ev=(D.ev||[]).slice().sort(function(a,b){return a[0]-b[0]});
+  var fx=faixa();
+  var ev=(D.ev||[]).filter(function(e){var d=dia(e[0]);return d>=fx[0]&&d<=fx[1]&&(TIME==='todos'||timeDe(e)===TIME)}).sort(function(a,b){return a[0]-b[0]});
   if(CH){CH.destroy();CH=null}
-  if(!ev.length){$('body').innerHTML='<div class="card"><div class="kl">Sem envios no período</div><div class="ks">O registro só guarda o que foi enviado depois de ligado em cada fluxo.</div></div>';return}
+  if(!ev.length){$('body').innerHTML='<div class="card"><div class="kl">Sem envios nesse período ou time</div><div class="ks">O registro só guarda o que foi enviado depois de ligado em cada fluxo.</div></div>';return}
   var push=0,alc=0,nota=0,dias={},tp={},cl={};
   ev.forEach(function(e){
     var isN=e[2]==='n',o=e[1];
@@ -392,12 +408,16 @@ function render(){
    +k('Envios de push',N(push),'pushes enviados (regional, lista, formulário, automático)')
    +k('Wilys alcançados',N(alc),'soma dos envios; o mesmo wily pode contar mais de uma vez. O modo automático ainda não informa o tamanho do grupo')
    +k('Notas e respostas em chats',N(nota),'notas nas conversas e respostas automáticas de fora de área')
+   +k('Modo automático (DA)',N((tp.da||{env:0}).env),'envios do modo automático no período. O fluxo ainda não informa para quantos wilys cada um foi')
    +k('Média por dia',(nd?(ev.length/nd).toFixed(1).replace('.',','):'0'),'registros por dia com envio ('+nd+(nd===1?' dia':' dias')+')')+'</div>';
   // tabela por tipo
   var ord=Object.keys(tp).sort(function(a,b){return (tp[b].env+tp[b].nt)-(tp[a].env+tp[a].nt)});
-  var tt='<tr><th class="t">Tipo de ação</th><th>Envios</th><th>Wilys alcançados</th><th>Notas / respostas</th><th>Último</th></tr>'+ord.map(function(o){var x=tp[o];return '<tr><td class="t"><b>'+esc(TIPO[o]||o)+'</b></td><td class="m">'+N(x.env)+'</td><td class="m">'+(x.alc?N(x.alc):'—')+'</td><td class="m">'+(x.nt?N(x.nt):'—')+'</td><td class="m">'+fmt.format(new Date(x.ult)).replace(',',' às')+'</td></tr>'}).join('');
+  var tt='<tr><th class="t">Tipo de ação</th><th>Envios</th><th>Wilys alcançados</th><th>Notas / respostas</th><th>Último</th></tr>'+ord.map(function(o){var x=tp[o];return '<tr><td class="t"><b>'+esc(TIPO[o]||o)+'</b><small class="td">'+esc(TIPOD[o]||'')+'</small></td><td class="m">'+(x.env||o!=='fora'?N(x.env):'—')+'</td><td class="m">'+(x.alc?N(x.alc):'—')+'</td><td class="m">'+(x.nt?N(x.nt):'—')+'</td><td class="m">'+fmt.format(new Date(x.ult)).replace(',',' às')+'</td></tr>'}).join('');
   var oc=Object.keys(cl).sort(function(a,b){return (cl[b].env+cl[b].nt)-(cl[a].env+cl[a].nt)});
-  var tc='<tr><th class="t">Cliente / destino</th><th>Envios</th><th>Wilys alcançados</th><th>Notas / respostas</th></tr>'+oc.map(function(n){var x=cl[n];return '<tr><td class="t"><b>'+esc(n)+'</b></td><td class="m">'+N(x.env)+'</td><td class="m">'+(x.alc?N(x.alc):'—')+'</td><td class="m">'+(x.nt?N(x.nt):'—')+'</td></tr>'}).join('');
+  var tc='<tr><th class="t">Cliente / destino</th><th>Envios</th><th>Wilys alcançados</th><th>Notas / respostas</th></tr>'+oc.map(function(n){var x=cl[n];return '<tr><td class="t"><b>'+esc(n)+'</b></td><td class="m">'+(x.env||!x.nt?N(x.env):'—')+'</td><td class="m">'+(x.alc?N(x.alc):'—')+'</td><td class="m">'+(x.nt?N(x.nt):'—')+'</td></tr>'}).join('');
+  var tmx={};ev.forEach(function(e){var t=timeDe(e),x=tmx[t]=tmx[t]||{env:0,alc:0,nt:0};if(e[2]==='n')x.nt+=Math.max(e[3],1);else{x.env++;x.alc+=e[3]}});
+  var tk=Object.keys(tmx).sort(function(a,b){return (tmx[b].env+tmx[b].nt)-(tmx[a].env+tmx[a].nt)});
+  var ttm='<tr><th class="t">Time</th><th>Envios</th><th>Wilys alcançados</th><th>Notas / respostas</th></tr>'+tk.map(function(n){var x=tmx[n];return '<tr><td class="t"><b>'+esc(n)+'</b></td><td class="m">'+(x.env||!x.nt?N(x.env):'—')+'</td><td class="m">'+(x.alc?N(x.alc):'—')+'</td><td class="m">'+(x.nt?N(x.nt):'—')+'</td></tr>'}).join('');
   // recentes (push e notas agrupados por hora+tipo+destino)
   var rec={};ev.slice().reverse().forEach(function(e){var key=e[1]+'|'+cliente(e)+'|'+e[2]+'|'+Math.floor(e[0]/36e5);var r=rec[key]=rec[key]||{t:e[0],o:e[1],c:cliente(e),k:e[2],n:0,q:0,b:e[6],ci:e[8]};r.n+=Math.max(e[3],e[2]==='n'?1:0);r.q++});
   var rl=Object.keys(rec).map(function(k){return rec[k]}).sort(function(a,b){return b.t-a.t}).slice(0,60);
@@ -407,6 +427,7 @@ function render(){
    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:12px">'
    +'<div style="min-width:0"><h2>Por tipo de ação</h2><p class="como">Como ler: cada linha é um jeito de falar com os wilys. <b>Envios</b> = quantas vezes aconteceu; <b>Wilys alcançados</b> = quantos receberam, somando os envios; <b>Notas / respostas</b> = conversas com nota ou resposta automática.</p><div class="wrap"><table class="opt">'+tt+'</table></div></div>'
    +'<div style="min-width:0"><h2>Por cliente</h2><p class="como">Como ler: o mesmo total, agora separado por cliente ou destino. "Sem cliente definido" são envios antigos, de antes do registro guardar o cliente.</p><div class="wrap"><table class="opt">'+tc+'</table></div></div></div>'
+   +'<h2 style="margin-top:14px">Por time <small>Metropolitana, Centro e Litoral</small></h2><p class="como">Como ler: o time só aparece nos envios que registraram a região (monitor de filas e modo automático do Centro). Os demais ficam em "Sem time registrado"; vamos registrar o time nos outros fluxos para completar.</p><div class="wrap"><table class="opt">'+ttm+'</table></div>'
    +'<h2 style="margin-top:14px">Últimos envios <small>agrupados por hora, tipo e destino</small></h2><p class="como">Como ler: cada linha junta os registros da mesma hora, do mesmo tipo e para o mesmo destino. <b>Registros</b> = quantos envios entraram na linha; <b>Alcançou</b> = wilys que receberam ou notas escritas.</p><div class="wrap"><table class="opt">'+tr+'</table></div>'
    +'<p class="foot" style="margin-top:12px;font-size:12px;color:var(--mut);max-width:80ch;line-height:1.55">Cada linha é um envio registrado pelos fluxos do n8n. Sem dados pessoais de wilys. Registros de Joinville e Salvador por tag começaram em 21/12/2026; o modo automático e o Fora de área começaram a registrar em 21/12/2026 (fim do dia). Antes disso não há registro. O efeito nas vistorias de cada envio fica nas abas Gestão de cada cliente.</p>';
   if(window.Chart){
