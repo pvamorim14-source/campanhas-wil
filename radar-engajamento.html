@@ -299,7 +299,7 @@ html[data-theme=dark] .tabs button.on{background:var(--navy)}
       <div class="card opf"><span class="kl">Período</span>
         <div class="seg" id="per"><button type="button" data-d="1">Hoje</button><button type="button" data-d="7">7 dias</button><button type="button" data-d="30" class="on">30 dias</button><button type="button" data-d="100">100 dias</button></div>
         <span class="kl" style="margin-left:6px">de</span><input type="date" id="d1"><span class="kl">até</span><input type="date" id="d2">
-        <span class="kl" style="margin-left:8px">Time</span><select id="ftime"><option value="todos">Todos</option><option>Metropolitana</option><option>Centro</option><option>Litoral</option><option>Sem time registrado</option></select>
+        <span class="kl" style="margin-left:8px">Time</span><select id="ftime"><option value="todos">Todos</option><option>Metropolitana</option><option>Centro</option><option>Litoral</option><option>Salvador (Bahia)</option><option>Joinville</option><option>Lista geral (todos os times)</option><option>Fora de área</option><option>Sem time registrado</option></select>
       </div>
       <div id="body"></div>
     </section>
@@ -382,7 +382,7 @@ function cliente(e){ // e=[t,o,k,n,os,q,b,cl,ci,bi,r]
   if(/joinville/i.test(b))return 'Joinville';
   return 'Sem cliente definido';
 }
-function timeDe(e){var b=String(e[6]||'');
+function timeDe(e){if(e[11])return e[11];var b=String(e[6]||'');
   if(/^(Litoral|Metropolitana|Centro)$/.test(b))return b;
   if(/^DA centro/i.test(b))return 'Centro';
   return 'Sem time registrado'}
@@ -427,7 +427,7 @@ function render(){
    +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr));margin-top:12px">'
    +'<div style="min-width:0"><h2>Por tipo de ação</h2><p class="como">Como ler: cada linha é um jeito de falar com os wilys. <b>Envios</b> = quantas vezes aconteceu; <b>Wilys alcançados</b> = quantos receberam, somando os envios; <b>Notas / respostas</b> = conversas com nota ou resposta automática.</p><div class="wrap"><table class="opt">'+tt+'</table></div></div>'
    +'<div style="min-width:0"><h2>Por cliente</h2><p class="como">Como ler: o mesmo total, agora separado por cliente ou destino. "Sem cliente definido" são envios antigos, de antes do registro guardar o cliente.</p><div class="wrap"><table class="opt">'+tc+'</table></div></div></div>'
-   +'<h2 style="margin-top:14px">Por time <small>Metropolitana, Centro e Litoral</small></h2><p class="como">Como ler: o time só aparece nos envios que registraram a região (monitor de filas e modo automático do Centro). Os demais ficam em "Sem time registrado"; vamos registrar o time nos outros fluxos para completar.</p><div class="wrap"><table class="opt">'+ttm+'</table></div>'
+   +'<h2 style="margin-top:14px">Por time <small>Metropolitana, Centro e Litoral</small></h2><p class="como">Como ler: o time vem da região do envio. Na Comgás é estimado pelo local da OS (mesma regra do Radar Comgás: Metropolitana ou Centro). Salvador, Joinville, lista geral e Fora de área aparecem separados porque não são de um time. \"Sem time registrado\" são os envios do formulário, que ainda não guardam o time.</p><div class="wrap"><table class="opt">'+ttm+'</table></div>'
    +'<h2 style="margin-top:14px">Últimos envios <small>agrupados por hora, tipo e destino</small></h2><p class="como">Como ler: cada linha junta os registros da mesma hora, do mesmo tipo e para o mesmo destino. <b>Registros</b> = quantos envios entraram na linha; <b>Alcançou</b> = wilys que receberam ou notas escritas.</p><div class="wrap"><table class="opt">'+tr+'</table></div>'
    +'<p class="foot" style="margin-top:12px;font-size:12px;color:var(--mut);max-width:80ch;line-height:1.55">Cada linha é um envio registrado pelos fluxos do n8n. Sem dados pessoais de wilys. Registros de Joinville e Salvador por tag começaram em 21/12/2026; o modo automático e o Fora de área começaram a registrar em 21/12/2026 (fim do dia). Antes disso não há registro. O efeito nas vistorias de cada envio fica nas abas Gestão de cada cliente.</p>';
   if(window.Chart){
