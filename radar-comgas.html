@@ -241,6 +241,8 @@ tr:hover td{background:#FAFAF8}
 .wrap:not(.vg)>#view-gestao{display:none}
 .gest-head{margin:18px 0 6px}
 .gest-head h2{font-family:'Space Mono',monospace;font-size:22px;letter-spacing:-.02em;color:var(--navy);margin:4px 0 6px}
+.pp-bn{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;background:#EE983833;color:#FFC27A;font-size:12px}
+.bn-tag{position:absolute;left:18px;top:-6px;white-space:nowrap;padding:2px 7px;border-radius:999px;background:#EE9838;color:#03103E;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .pp-eng{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22);font-size:12.5px;line-height:1.5}
 .kpi .vl,.kpis .kpi .vl{line-height:1.2;overflow-wrap:anywhere}.kpi .dl,.kpi .lb{line-height:1.4}.kpi{min-width:0}.kpi .vl small{white-space:normal}
 </style>
@@ -493,7 +495,7 @@ function carregar(lembrar, acao){
     if(lembrar!==undefined) gravarChave(CHAVE,lembrar);
     document.getElementById('login').classList.add('hide');
     TODAS = j.rows.map(function(a){
-      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||'',tm:(a[12]||'O'),eg:(a[13]||null)};
+      var r={id:a[0],os:a[1]||'',st:a[2],c:a[3],p:a[4],nd:a[5]||0,fim:a[6],b:(a[7]||'').trim()||'(sem bairro)',ci:(a[8]||'').trim(),la:a[9],lo:a[10],mot:a[11]||'',tm:(a[12]||'O'),eg:(a[13]||null),bn:(a[14]||0)};
       var g=regiao(r.ci,r.la,r.lo); r.z=g.z; r.sub=g.sub; r.cat=categoria(r); r.dia=dia(r.c); r.h=hora(r.c);
       r.t = r.p? Math.max(0,Math.round((r.p-r.c)/60000)) : null;
       return r;
@@ -601,7 +603,7 @@ function popupOS(r){
    '<span class="pp-tag" style="background:'+BRILHO[r.cat]+'33;color:'+BRILHO[r.cat]+'">'+NOME[r.cat]+'</span><br>'+
    'Chegou: <b>'+fmtDH.format(new Date(r.c)).replace(',',' às')+'</b>'+
    (r.t!=null?'<br>1º wily pegou em: <b>'+dur(r.t)+'</b>':'<br>Nenhum wily pegou')+(r.nd?'<br>Desistências: <b>'+r.nd+'</b>':'')+(r.fim?'<br>Concluída: <b>'+fmtDH.format(new Date(r.fim)).replace(',',' às')+'</b>':'')+
-   '<br><span class="pp-sm">OS</span> <span class="mono" style="font-size:11px;color:#fff;user-select:all">'+r.os+'</span>'+blocoEng(r);
+   (r.bn?'<br><span class="pp-bn">Bônus da campanha: <b>+R$ '+r.bn+'</b></span>':'')+'<br><span class="pp-sm">OS</span> <span class="mono" style="font-size:11px;color:#fff;user-select:all">'+r.os+'</span>'+blocoEng(r);
 }
 
 // ===== Engajamento (ficha da OS) e aba Gestão =====
@@ -720,7 +722,7 @@ function mapa(){
     var ord={ok:0,open:1,quit:2,none:3};
     pts.filter(shown).sort(function(a,b){return ord[a.cat]-ord[b.cat];}).forEach(function(r,i){
       var cor=BRILHO[r.cat];
-      if(r.cat==='open'){ L.marker([r.la,r.lo],{icon:L.divIcon({className:'',html:'<div class="pulse"><b></b></div>',iconSize:[14,14]})}).bindPopup(popupOS(r)).addTo(camada); return; }
+      if(r.cat==='open'){ L.marker([r.la,r.lo],{icon:L.divIcon({className:'',html:'<div class="pulse"><b></b></div>'+(r.bn?'<span class="bn-tag">+R$ '+r.bn+'</span>':''),iconSize:[14,14]})}).bindPopup(popupOS(r)).addTo(camada); return; }
       var halo=L.circleMarker([r.la,r.lo],{radius:13,stroke:false,fillColor:cor,fillOpacity:r.cat==='ok'?.10:.20,interactive:false}).addTo(camada);
       var core=L.circleMarker([r.la,r.lo],{radius:5,color:'#03103E',weight:1,fillColor:cor,fillOpacity:1}).bindPopup(popupOS(r)).addTo(camada);
       halo._r=13; core._r=5; halo._atraso=core._atraso=Math.min(500,i*0.6); novos.push(halo,core);
