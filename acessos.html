@@ -100,14 +100,14 @@ input[type=checkbox]:focus-visible{outline:3px solid var(--orange);outline-offse
 <main class="wrap">
  <div class="kpis" id="kpis"></div>
  <div class="barra"><input class="busca" id="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar pessoa"><span id="msg" class="ok" role="status"></span></div>
- <div class="tab"><table><thead><tr><th>Pessoa</th><th>Radar Comgás</th><th>Radar Joinville</th><th>Radar Salvador</th><th>Radar Engajamento</th><th>Pedido de push</th><th>Atalho</th></tr></thead><tbody id="corpo"></tbody></table></div>
+ <div class="tab"><table><thead><tr><th>Pessoa</th><th>Radar Comgás</th><th>Radar Joinville</th><th>Radar Salvador</th><th>Radar Engajamento</th><th>Pedido de push</th><th>Campanhas</th><th>Atalho</th></tr></thead><tbody id="corpo"></tbody></table></div>
  <div class="reg"><h2>Últimas mudanças</h2><ul id="reg" style="margin:0;padding-left:18px"></ul></div>
 </main>
 <script>
 (function(){
  var API='https://automacoes.anxparticipacoes.com.br/webhook/portal-acesso';
- var ORDEM=['comgas','joinville','salvador','engajamento','push'];
- var NOMES={comgas:'Radar Comgás',joinville:'Radar Joinville',salvador:'Radar Salvador',engajamento:'Radar Engajamento',push:'Pedido de push'};
+ var ORDEM=['comgas','joinville','salvador','engajamento','push','campanhas'];
+ var NOMES={comgas:'Radar Comgás',joinville:'Radar Joinville',salvador:'Radar Salvador',engajamento:'Radar Engajamento',push:'Pedido de push',campanhas:'Campanhas'};
  var S=null;try{S=JSON.parse(sessionStorage.getItem('wil-portal-sessao'))}catch(e){}
  if(!S||!S.s)return;
  var $=function(i){return document.getElementById(i)};
