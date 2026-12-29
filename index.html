@@ -96,6 +96,7 @@ a.mod.off{opacity:.55;pointer-events:none}
   {k:'salvador',t:'Radar Salvador',d:'OS e operação em Salvador.',u:'radar-salvador.html'},
   {k:'engajamento',t:'Radar Engajamento',d:'Todos os envios aos wilys e o que eles fizeram depois.',u:'radar-engajamento.html'},
   {k:'push',t:'Pedido de push',d:'Peça um push para os wilys. O time de CS analisa e responde pelo Intercom.',u:'push.html'},
+  {k:'acessos',t:'Quem vê o quê',d:'Defina o que cada pessoa pode abrir no portal.',u:'acessos.html',admin:true},
   {k:'campanhas',t:'Campanhas',d:'Resultado das campanhas de bônus.',u:'dashboard_campanhas.html',breve:true}
  ];
  var $=function(i){return document.getElementById(i)};
@@ -120,7 +121,8 @@ a.mod.off{opacity:.55;pointer-events:none}
   $('oi').textContent='Olá, '+String(s.nome||'').split(' ')[0];
   var g=$('grade');g.innerHTML='';var n=0;
   MODS.forEach(function(m){
-   if(s.modulos.indexOf(m.k)<0&&!m.breve)return;
+   if(m.admin){if(s.role!=='admin')return}
+   else if(s.modulos.indexOf(m.k)<0&&!m.breve)return;
    var a=document.createElement('a');a.className='mod'+(m.breve?' off':'');
    if(!m.breve){a.href=m.u;n++}
    var h=document.createElement('h2');h.textContent=m.t;
@@ -133,7 +135,7 @@ a.mod.off{opacity:.55;pointer-events:none}
   $('vazio').hidden=n>0;
  }
  function entrouComSessao(s){
-  var permitidos=MODS.filter(function(m){return !m.breve&&s.modulos.indexOf(m.k)>=0}).map(function(m){return m.u});
+  var permitidos=MODS.filter(function(m){return !m.breve&&(m.admin?s.role==='admin':s.modulos.indexOf(m.k)>=0)}).map(function(m){return m.u});
   if(voltar&&permitidos.indexOf(voltar)>=0){location.replace(voltar);return}
   mostrarApp(s);
  }
@@ -165,7 +167,7 @@ a.mod.off{opacity:.55;pointer-events:none}
   try{
    var j=await chamar({a:'sessao',s:s.s});
    if(!j.ok){limpar();mostrarLogin('Sua sessão expirou. Entre de novo.',false);return}
-   s.modulos=j.modulos;s.nome=j.nome;s.exp=j.exp;sessionStorage.setItem(K,JSON.stringify(s));
+   s.modulos=j.modulos;s.nome=j.nome;s.exp=j.exp;if(j.s)s.s=j.s;sessionStorage.setItem(K,JSON.stringify(s));
    entrouComSessao(s);
    if(window.__semacesso){var v=document.getElementById('vazio');v.hidden=false;v.textContent='Você não tem acesso a esse painel. Os que a sua conta abre aparecem acima.'}
   }catch(x){mostrarLogin('Não consegui conectar. Tente de novo em instantes.',false)}
