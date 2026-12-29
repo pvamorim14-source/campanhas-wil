@@ -1,0 +1,145 @@
+<!doctype html>
+<title>Portal Wil</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EE;--card:#fff;--tx:#1A1A2B;--mut:#5E6275;--lin:#E3E0D9;--navy:#03103E;--acc:#DE8B3C;--err:#CD3844;--on:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#060C2B;--card:#0D1747;--tx:#E8ECFA;--mut:#A4AECF;--lin:#223070;--navy:#4C74E0;--on:#fff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Montserrat,system-ui,sans-serif;min-height:100vh;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:880px;margin:0 auto}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;font-weight:800;text-wrap:balance}
+p{margin:0}.mut{color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.marca{font-weight:800;letter-spacing:.02em;color:var(--navy);font-size:18px}
+.marca b{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:24px}
+#login{max-width:400px;margin:8vh auto 0}
+label{display:block;font-weight:600;font-size:13px;margin:16px 0 6px}
+input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--lin);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.p{width:100%;margin-top:22px;font:inherit;font-weight:700;padding:13px;border:0;border-radius:10px;background:var(--navy);color:var(--on);cursor:pointer}
+button.p:disabled{opacity:.6;cursor:wait}
+button.s{font:inherit;font-weight:600;font-size:13px;padding:8px 14px;border:1px solid var(--lin);border-radius:999px;background:transparent;color:var(--tx);cursor:pointer}
+.msg{min-height:20px;margin-top:14px;font-size:13px;color:var(--err);font-weight:600}
+.msg.ok{color:var(--mut);font-weight:500}
+#app{display:none}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+a.mod{display:block;background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:20px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.mod:hover{border-color:var(--acc);transform:translateY(-2px)}
+a.mod h2{margin:0 0 6px;font-size:17px;font-weight:700}
+a.mod p{font-size:13px;color:var(--mut)}
+.mod.off{opacity:.55;pointer-events:none}
+.tag{display:inline-block;margin-top:12px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--lin);color:var(--mut)}
+.vazio{margin-top:22px}
+@media (prefers-reduced-motion:reduce){a.mod{transition:none}}
+</style>
+<main>
+ <div class="top"><div class="marca">wil<b>.</b> portal</div><div id="quem" class="mut" style="display:none"></div></div>
+
+ <section id="login" class="card" aria-labelledby="tl">
+  <h1 id="tl">Entrar</h1>
+  <p class="mut">Use o e-mail da empresa e a sua senha dos radares.</p>
+  <form id="lf" autocomplete="on">
+   <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+   <label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required>
+   <button class="p" id="go" type="submit">Entrar</button>
+   <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+ </section>
+
+ <section id="app">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+   <div><h1 id="oi">Olá</h1><p class="mut">Escolha o que você quer abrir. A sessão expira sozinha em algumas horas.</p></div>
+   <button class="s" id="sair" type="button">Sair</button>
+  </div>
+  <div class="grade" id="grade"></div>
+  <p class="vazio mut" id="vazio" hidden>Você ainda não tem acesso a nenhum painel. Fale com o Paulo.</p>
+ </section>
+</main>
+<script>
+(function(){
+ var API='https://automacoes.anxparticipacoes.com.br/webhook/portal-acesso';
+ var K='wil-portal-sessao';
+ var MODS=[
+  {k:'comgas',t:'Radar Comgás',d:'OS da Comgás no mapa, por região, e o engajamento dos wilys.',u:'radar-comgas.html'},
+  {k:'joinville',t:'Radar Joinville',d:'OS e operação em Joinville.',u:'radar-joinville.html'},
+  {k:'salvador',t:'Radar Salvador',d:'OS e operação em Salvador.',u:'radar-salvador.html'},
+  {k:'engajamento',t:'Radar Engajamento',d:'Quanto engajamos e o que os wilys fizeram depois.',u:'radar-engajamento.html'},
+  {k:'campanhas',t:'Campanhas',d:'Resultado das campanhas de bônus.',u:'dashboard_campanhas.html',breve:true}
+ ];
+ var $=function(i){return document.getElementById(i)};
+ var qs=new URLSearchParams(location.search);
+ var voltar=(qs.get('voltar')||'').replace(/[^a-z0-9_\-.]/gi,'');
+ function lerSessao(){try{return JSON.parse(sessionStorage.getItem(K))}catch(e){return null}}
+ async function sha(s){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')}
+ async function chamar(corpo){
+  var r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo),cache:'no-store',referrerPolicy:'no-referrer'});
+  if(!r.ok)throw new Error('http');
+  return r.json();
+ }
+ function limpar(){try{sessionStorage.removeItem(K);['rc_joinville','rc_salvador','rc_engajamento','radar-comgas-acesso'].forEach(function(k){sessionStorage.removeItem(k)});localStorage.removeItem('radar-comgas-acesso')}catch(e){}}
+ function mostrarLogin(texto,ok){
+  $('app').style.display='none';$('login').style.display='block';$('quem').style.display='none';
+  var m=$('msg');m.textContent=texto||'';m.className='msg'+(ok?' ok':'');
+  setTimeout(function(){$('em').focus()},50);
+ }
+ function mostrarApp(s){
+  $('login').style.display='none';$('app').style.display='block';
+  $('quem').style.display='block';$('quem').textContent=s.email;
+  $('oi').textContent='Olá, '+String(s.nome||'').split(' ')[0];
+  var g=$('grade');g.innerHTML='';var n=0;
+  MODS.forEach(function(m){
+   if(s.modulos.indexOf(m.k)<0&&!m.breve)return;
+   var a=document.createElement('a');a.className='mod'+(m.breve?' off':'');
+   if(!m.breve){a.href=m.u;n++}
+   var h=document.createElement('h2');h.textContent=m.t;
+   var p=document.createElement('p');p.textContent=m.d;
+   a.appendChild(h);a.appendChild(p);
+   if(m.breve){var t=document.createElement('span');t.className='tag';t.textContent='Em breve aqui';a.appendChild(t)}
+   g.appendChild(a);
+  });
+  $('vazio').hidden=n>0;
+ }
+ function entrouComSessao(s){
+  var permitidos=MODS.filter(function(m){return !m.breve&&s.modulos.indexOf(m.k)>=0}).map(function(m){return m.u});
+  if(voltar&&permitidos.indexOf(voltar)>=0){location.replace(voltar);return}
+  mostrarApp(s);
+ }
+ $('lf').addEventListener('submit',async function(ev){
+  ev.preventDefault();
+  var e=$('em').value.trim().toLowerCase(),p=$('pw').value;
+  $('go').disabled=true;$('go').textContent='Entrando...';$('msg').textContent='';
+  try{
+   var t=await sha('radar-comgas:'+e+':'+p);
+   var j=await chamar({a:'login',e:e,t:t});
+   if(j.erro==='bloqueado')throw new Error('Muitas tentativas. Tente de novo em '+j.minutos+' min.');
+   if(!j.ok||!j.s)throw new Error('E-mail ou senha incorretos.');
+   var s={s:j.s,email:j.email,nome:j.nome,role:j.role,modulos:j.modulos,exp:j.exp};
+   sessionStorage.setItem(K,JSON.stringify(s));
+   $('pw').value='';
+   entrouComSessao(s);
+  }catch(x){
+   var texto=(x&&x.message&&x.message!=='http'&&x.message!=='Failed to fetch')?x.message:'Não consegui conectar. Tente de novo em instantes.';
+   mostrarLogin(texto,false);
+  }
+  $('go').disabled=false;$('go').textContent='Entrar';
+ });
+ $('sair').addEventListener('click',function(){limpar();mostrarLogin('Você saiu. Até logo!',true)});
+ (async function(){
+  if(qs.get('saiu')){limpar();mostrarLogin('Você saiu. Até logo!',true);return}
+  var s=lerSessao();
+  if(!s||!s.s){mostrarLogin(qs.get('expirou')?'Sua sessão expirou. Entre de novo.':'',false);return}
+  try{
+   var j=await chamar({a:'sessao',s:s.s});
+   if(!j.ok){limpar();mostrarLogin('Sua sessão expirou. Entre de novo.',false);return}
+   s.modulos=j.modulos;s.nome=j.nome;s.exp=j.exp;sessionStorage.setItem(K,JSON.stringify(s));
+   entrouComSessao(s);
+  }catch(x){mostrarLogin('Não consegui conectar. Tente de novo em instantes.',false)}
+ })();
+})();
+</script>
